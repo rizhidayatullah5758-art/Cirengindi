@@ -15,7 +15,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          key=$(sed -n "s/^const KEY='\([^']*\)';/\1/p" member/member.js)
+          key=$(sed -n "s/^const KEY='\([^']*\)';/\1/p" index.html)
           test -n "$key"
           base=https://lscwmlxsvmakhnzknvrr.supabase.co/functions/v1/cirengindi-compat
           catalog=$(curl -fsS --max-time 20 -H "apikey: $key" "$base/api/catalog")
