@@ -16,6 +16,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/member-push-worker.cjs
       - run: node tests/responsive-smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()

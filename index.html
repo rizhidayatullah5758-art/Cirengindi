@@ -1241,7 +1241,7 @@ async function authenticate(mode,form,data){
   if(!result.token){if(mode==='login')throw new Error('Login belum menghasilkan sesi yang valid.');selectAuth('login');status('Pendaftaran diterima. Periksa email jika diperlukan, kemudian masuk.');return;}
   epoch++;session={token:result.token,refresh_token:result.refresh_token};cart.clear();checkoutUncertain=false;checkoutDraft=null;
   try{await loadMe();}catch(e){sessionLost();throw e;}
-  await resetForeignPush().catch(()=>{});
+  pushAccountCheck=resetForeignPush().catch(()=>{});
   restoreCheckout();
   $('auth').hidden=true;$('app').hidden=false;
   await openView(checkoutDraft?'cart':(notificationEntry||location.hash==='#member-notifications')?'notifications':'home');
@@ -1313,7 +1313,7 @@ bindForm('checkout',async(f,d)=>{
  try{r=await rest('rpc/ci_web_checkout',{method:'POST',body:checkoutDraft});}
  catch(err){
   if(e!==epoch)return;
-  if(err.code==='P0001'&&['INSUFFICIENT_POINTS','INSUFFICIENT_STOCK','PRODUCT_UNAVAILABLE','INVALID_SCHEDULE','INVALID_ITEMS','INVALID_POINTS','INVALID_FULFILLMENT','ADDRESS_REQUIRED','ADDRESS_NOT_FOUND','MEMBER_NOT_ELIGIBLE','CART_EMPTY'].includes(err.reason)){
+  if((/^22|^23/.test(err.code||'')&&err.status>=400&&err.status<500)||(err.code==='P0001'&&['INSUFFICIENT_POINTS','INSUFFICIENT_STOCK','PRODUCT_UNAVAILABLE','INVALID_SCHEDULE','INVALID_ITEMS','INVALID_POINTS','INVALID_FULFILLMENT','ADDRESS_REQUIRED','ADDRESS_NOT_FOUND','MEMBER_NOT_ELIGIBLE','CART_EMPTY'].includes(err.reason))){
    clearSavedCheckout();checkoutDraft=null;checkoutUncertain=false;renderCart();throw err;
   }
   checkoutUncertain=true;renderCart();throw new Error('Status pesanan belum pasti. Tekan Periksa / kirim ulang pesanan untuk menggunakan ID yang sama tanpa membuat pesanan ganda. Jika halaman dimuat ulang, masuk dengan akun yang sama di tab ini untuk melanjutkan.');
@@ -1334,7 +1334,7 @@ async function loadPointHistory(){const node=$('point-history'),e=epoch;node.rep
 
 'use strict';
 const PUSH_API=BASE+'/functions/v1/ci-web-push';
-let pushRegistration=null,pushReady=null,pushOwner=null;
+let pushRegistration=null,pushReady=null,pushOwner=null,pushAccountCheck=Promise.resolve();
 try{pushOwner=localStorage.getItem('ci-push-owner');}catch{}
 function rememberPushOwner(uid){pushOwner=uid;try{if(uid)localStorage.setItem('ci-push-owner',uid);else localStorage.removeItem('ci-push-owner');}catch{}}
 const pushSupported=()=>window.isSecureContext&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
@@ -1361,7 +1361,7 @@ function preparePush(){
 }
 function fromB64(s){const p=s+'='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(p.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
 async function pushCall(path,body){if(!session)throw Error('Masuk dulu ke akun Member.');const e=epoch,token=session.token;try{return await raw(PUSH_API+'/'+path,{method:body?'POST':'GET',body,token});}catch(err){if(err.status!==401||e!==epoch)throw err;if(session?.token===token)await refresh();if(e!==epoch||!session)throw err;return raw(PUSH_API+'/'+path,{method:body?'POST':'GET',body,token:session.token});}}
-async function syncPushUI(){if(!pushSupported())return;const reg=await preparePush();if(!reg){showPushMessage('Service worker belum siap. Coba muat ulang.');return;}const sub=await reg.pushManager.getSubscription();if(Notification.permission==='denied'){showPushMessage('Izin notifikasi diblokir. Ubah melalui pengaturan browser/perangkat.');return;}showPushMessage(sub&&pushOwner===me?.user?.id?'Notifikasi aktif untuk akun ini.':'Tekan Aktifkan untuk menghubungkan notifikasi ke akun ini.');}
+async function syncPushUI(){if(!pushSupported())return;await pushAccountCheck;const reg=await preparePush();if(!reg){showPushMessage('Service worker belum siap. Coba muat ulang.');return;}const sub=await reg.pushManager.getSubscription();if(Notification.permission==='denied'){showPushMessage('Izin notifikasi diblokir. Ubah melalui pengaturan browser/perangkat.');return;}showPushMessage(sub&&pushOwner===me?.user?.id?'Notifikasi aktif untuk akun ini.':'Tekan Aktifkan untuk menghubungkan notifikasi ke akun ini.');}
 async function resetForeignPush(){
  if(!pushSupported())return;
  const reg=await preparePush();if(!reg)return;
@@ -1372,6 +1372,7 @@ async function activatePush(){
  if(!pushSupported())throw Error('Browser ini belum mendukung push. Untuk iPhone/iPad, tambahkan halaman Member ke Layar Utama.');
  // Permission prompt must run immediately from the user gesture, especially on iOS.
  const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Izin notifikasi belum diberikan.');
+ await pushAccountCheck;
  const reg=await preparePush();if(!reg)throw Error('Service worker tidak dapat dimuat.');
  const k=await pushCall('public-key');if(!k.public_key)throw Error('Kunci notifikasi belum tersedia.');
  let sub=await reg.pushManager.getSubscription();
@@ -1379,7 +1380,7 @@ async function activatePush(){
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:fromB64(k.public_key)});
  await pushCall('register',sub.toJSON());rememberPushOwner(me?.user?.id||null);showPushMessage('Notifikasi aktif. Pesan uji masuk dalam antrean pengiriman.');status('Notifikasi push berhasil didaftarkan.');
 }
-async function deactivatePush(silent=false){if(!pushSupported())return;const reg=await preparePush();if(!reg)return;const sub=await reg.pushManager.getSubscription();if(sub){let removed=false;try{await pushCall('remove',{endpoint:sub.endpoint});removed=true;}catch{}const unsubscribed=await sub.unsubscribe().catch(()=>false);if(!removed&&!unsubscribed&&!silent)throw Error('Tidak dapat menonaktifkan langganan. Coba lagi.');}rememberPushOwner(null);showPushMessage('Notifikasi perangkat dinonaktifkan.');if(!silent)status('Notifikasi dinonaktifkan.');}
+async function deactivatePush(silent=false){if(!pushSupported())return;await pushAccountCheck;const reg=await preparePush();if(!reg)return;const sub=await reg.pushManager.getSubscription();if(sub){let removed=false;try{await pushCall('remove',{endpoint:sub.endpoint});removed=true;}catch{}const unsubscribed=await sub.unsubscribe().catch(()=>false);if(!removed&&!unsubscribed&&!silent)throw Error('Tidak dapat menonaktifkan langganan. Coba lagi.');}rememberPushOwner(null);showPushMessage('Notifikasi perangkat dinonaktifkan.');if(!silent)status('Notifikasi dinonaktifkan.');}
 $('enable-push').onclick=()=>busy($('enable-push'),activatePush);
 $('disable-push').onclick=()=>busy($('disable-push'),()=>deactivatePush());
 async function loadNotifications(){const node=$('notifications-list'),uid=me?.user?.id,e=epoch;node.replaceChildren(el('p','Memuat notifikasi…'));if(!uid)return;const q=new URLSearchParams({select:'id,title,body,created_at,read_at',user_id:'eq.'+uid,business_code:'eq.cireng_indi',order:'created_at.desc',limit:'50'});try{const rows=await rest('notifications?'+q);if(e!==epoch)return;node.replaceChildren();for(const n of rows||[]){const card=el('article',null,'entry');card.append(el('strong',n.title),el('p',n.body),el('small',new Date(n.created_at).toLocaleString('id-ID',{timeZone:'Asia/Makassar'})+' WITA'));node.append(card);}if(!node.children.length)empty(node,'Belum ada notifikasi.');}catch(err){if(e===epoch)empty(node,'Notifikasi belum dapat dimuat. Coba lagi.');}await syncPushUI();}
