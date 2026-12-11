@@ -7,3 +7,5 @@ Pengujian Playwright memakai API simulasi, tidak membuat pesanan atau mengurangi
 
 ## Integrasi domain utama
 Halaman utama index.html sekarang memuat seluruh UI member dalam dokumen yang sama melalui template dan shadow root. Tombol Member membuka #member tanpa pindah halaman; kembali ke website utama mempertahankan sesi dan keranjang dalam memori. /member/ dipertahankan sebagai kompatibilitas tautan lama, bukan jalur utama. CSS member terisolasi agar tidak merusak katalog publik. Workflow memverifikasi markup member dan aset langsung dari domain utama.
+
+Rilis integrated-root-v2: HTML utama berisi CSS dan JavaScript website publik serta Member, dilindungi hash CSP SHA-256. Aset gambar tetap terpisah agar ukuran halaman tidak membengkak. Setelah mengedit sumber CSS/JS, jalankan `node scripts/build-root.cjs` dan commit index.html. QA menolak bundle yang tidak sinkron. Verifikasi URL publik dijalankan setelah deployment Pages selesai dan membandingkan bytes index.html dengan file dari domain HTTPS.

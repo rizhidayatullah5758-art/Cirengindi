@@ -1,23 +1,32 @@
 name: Verify live member deployment
 on:
-  push:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+  pages: read
 jobs:
   verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Check actual public website and GitHub Pages origin
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
+          GITHUB_SHA=$(git rev-parse HEAD)
           echo "Expected commit: $GITHUB_SHA"
           echo "GitHub Pages configuration (read-only):"
-          curl -sS --max-time 15 -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages" | jq '{status,cname,html_url,source,build_type,https_enforced,https_certificate,protected_domain_state,message}' || true
+          curl -sS --max-time 15 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages" | jq '{status,cname,html_url,source,build_type,https_enforced,https_certificate,protected_domain_state,message}' || true
           echo "WWW DNS:"
           dig +short www.cirengindi.com CNAME
           dig +short www.cirengindi.com A
@@ -46,9 +55,9 @@ jobs:
           check github-url "https://rizhidayatullah5758-art.github.io/Cirengindi/member/"
           check github-origin --resolve cirengindi.com:443:185.199.108.153 "https://cirengindi.com/member/"
           check github-origin-http --resolve cirengindi.com:80:185.199.108.153 "http://cirengindi.com/"
-          check public-member-js "https://cirengindi.com/member/member.js?v=integrated1"
-          check public-member-css "https://cirengindi.com/member/member.css?v=integrated1"
-          if grep -q 'id="member-template"' live-check/public-home.body && grep -q 'id="member-root"' live-check/public-home.body && grep -q 'ci_web_checkout' live-check/public-member-js.body && grep -q 'checkout-points' live-check/public-member-css.body; then
+          check public-index-root "https://cirengindi.com/index.html?deployment=$GITHUB_SHA"
+          check public-home-revalidate -H "Cache-Control: no-cache" -H "Pragma: no-cache" "https://cirengindi.com/?deployment=$GITHUB_SHA"
+          if cmp -s index.html live-check/public-home.body && grep -q 'id="member-js-bundle"' live-check/public-home.body; then
             echo "PUBLIC_DEPLOYMENT=PASS"
             exit 0
           fi
