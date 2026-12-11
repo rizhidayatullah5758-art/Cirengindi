@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showSlide(targetId) {
 
-        if (!targetId) return;
+        if (!targetId || /^#member(?:-notifications)?$/.test(targetId)) return;
 
         const target = targetId.replace("#", "");
 
@@ -342,6 +342,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================================== */
 
     document.addEventListener("keydown", (event) => {
+        if (document.getElementById("public-site")?.hidden || event.target.closest?.("input,textarea,select,button,a,[contenteditable]")) return;
 
         if (
             event.key !== "ArrowLeft" &&

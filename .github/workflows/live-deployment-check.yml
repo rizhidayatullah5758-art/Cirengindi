@@ -1,72 +1,33 @@
 name: Verify live member deployment
 on:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: read
 jobs:
   verify:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - name: Check actual public website and GitHub Pages origin
+      - name: Verify actual homepage and Web Push resources
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          set +e
-          GITHUB_SHA=$(git rev-parse HEAD)
-          echo "Expected commit: $GITHUB_SHA"
-          echo "GitHub Pages configuration (read-only):"
-          curl -sS --max-time 15 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages" | jq '{status,cname,html_url,source,build_type,https_enforced,https_certificate,protected_domain_state,message}' || true
-          echo "WWW DNS:"
-          dig +short www.cirengindi.com CNAME
-          dig +short www.cirengindi.com A
-          echo "TLS certificate at GitHub origin:"
-          timeout 12 openssl s_client -connect 185.199.108.153:443 -servername cirengindi.com </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates || true
-
+          set -eu
           mkdir -p live-check
-          dig +short cirengindi.com A
-          dig +short cirengindi.com CNAME
-          dig +short cirengindi.com NS
-          echo "Expected member file:"
-          sha256sum index.html
-          check() {
-            name="$1"; shift
-            curl -sS --connect-timeout 8 --max-time 20 -L -D "live-check/$name.headers" -o "live-check/$name.body" -w "$name status=%{http_code} url=%{url_effective} remote=%{remote_ip}\n" "$@"
-            grep -iE '^(HTTP/|server:|location:|cf-cache-status:|age:|etag:|last-modified:|x-github-request-id:)' "live-check/$name.headers" || true
-            if [ -s "live-check/$name.body" ]; then
-              sha256sum "live-check/$name.body"
-              grep -oiE '<title>[^<]*|member-nav|Cireng Indi Member|Order &amp; Member' "live-check/$name.body" | head -8
-            fi
-          }
-          check public-home "https://cirengindi.com/?deployment=$GITHUB_SHA"
-          check public-member "https://cirengindi.com/member/?deployment=$GITHUB_SHA"
-          check www-member "https://www.cirengindi.com/member/"
-          check public-index "https://cirengindi.com/member/index.html?deployment=$GITHUB_SHA"
-          check github-url "https://rizhidayatullah5758-art.github.io/Cirengindi/member/"
-          check github-origin --resolve cirengindi.com:443:185.199.108.153 "https://cirengindi.com/member/"
-          check github-origin-http --resolve cirengindi.com:80:185.199.108.153 "http://cirengindi.com/"
-          check public-index-root "https://cirengindi.com/index.html?deployment=$GITHUB_SHA"
-          check public-home-revalidate -H "Cache-Control: no-cache" -H "Pragma: no-cache" "https://cirengindi.com/?deployment=$GITHUB_SHA"
-          if cmp -s index.html live-check/public-home.body && cmp -s member/index.html live-check/public-member.body; then
-            echo "PUBLIC_DEPLOYMENT=PASS"
-            exit 0
-          fi
-          echo "PUBLIC_DEPLOYMENT=NOT_VERIFIED"
-          exit 1
-      - name: Upload public HTTP diagnostics
+          for file in index.html ci-member-sw.js ci-member.webmanifest; do
+            url="https://cirengindi.com/$file"
+            if [ "$file" = index.html ]; then url="https://cirengindi.com/"; fi
+            curl -sS -L --max-time 20 -H 'Cache-Control: no-cache' -D "live-check/$file.headers" -o "live-check/$file" -w "$file HTTP %{http_code}\n" "$url?release=$GITHUB_SHA"
+            if cmp -s "$file" "live-check/$file"; then echo "$file MATCH"; else echo "$file MISMATCH"; fi
+          done
+          cmp index.html live-check/index.html
+          cmp ci-member-sw.js live-check/ci-member-sw.js
+          cmp ci-member.webmanifest live-check/ci-member.webmanifest
+          echo "PASS: homepage Member and Web Push files are live on the same domain"
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
           name: live-deployment-diagnostics
           path: live-check/
-          if-no-files-found: ignore

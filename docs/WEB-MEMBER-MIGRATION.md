@@ -6,3 +6,6 @@ Member: login, daftar, pemulihan password, Beranda, Order, Member, Profil, katal
 Publikasi GitHub Pages pada cirengindi.com; URL publik harus diperiksa sebelum dinyatakan siap. Tidak ada perubahan DNS.
 
 Web Push: area Member memiliki manifest, service worker, izin perangkat, aktivasi dan deaktivasi langganan, serta kotak masuk dari notifications yang difilter akun dan bisnis. Edge function ci-web-push mengirim Web Push dengan VAPID; cron Supabase mengecek antrean setiap menit. Private key dan dispatch secret tidak disimpan di GitHub. iPhone/iPad memerlukan Add to Home Screen dan izin notifikasi; pengiriman nyata ke perangkat harus diuji setelah HTTPS member tersedia.
+
+## Final integration
+Member opens inside index.html when its existing header link is clicked. No URL navigation occurs for normal entry and close actions. #member and #member-notifications are deep links only. Public CSS and original catalogue remain unchanged. Member markup, isolated styles and JavaScript are embedded in index.html. The root Web Push worker has no fetch interception; it is registered only when Member opens. Old /member/ is not a release dependency. Image references point to ci-assets/.
