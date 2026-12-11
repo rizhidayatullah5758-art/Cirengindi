@@ -1,0 +1,96 @@
+'use strict';
+const BASE='https://lscwmlxsvmakhnzknvrr.supabase.co';
+const KEY='sb_publishable_xP2C7pPrFpjzbo4WS-C2sw_pYi5hHph';
+const API=BASE+'/functions/v1/cirengindi-compat';
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+let session=null, me=null, categories=[], addresses=[], cart=new Map(), epoch=0, checkoutUncertain=false;
+let pending=new Set(), categoryFilter='';
+const productPhotos={"cireng":"product_cireng.webp","cireng isi":"product_cireng_isi.webp","cilok":"product_cilok.webp","sempol ayam":"product_sempol.webp","tahu bakso":"product_tahu_bakso.webp","pempek ikan tenggiri":"product_pempek.webp","chicken katsu":"product_chicken_katsu.webp","nugget ayam":"product_nugget.webp","bola ayam keju":"product_bola_keju.webp","bitterballen":"product_bitterballen.webp","bakso ayam":"product_bakso_ayam.webp","ebi furai":"product_ebi.webp","baceman frozen":"product_baceman.webp","ayam ungkep":"product_ayam_ungkep.webp","dimsum crispy":"product_dimsum.webp","rollade ayam":"product_rollade.webp","kebab pisang":"product_kebab.webp","kebab daging":"product_kebab.webp","corndog":"product_corndog.webp","churros":"product_churros.webp","kentang goreng frozen":"product_kentang.webp","frozen mix platter":"product_mix.webp","jamu manjakani":"product_jamu_manis.webp","jamu komplit":"product_jamu.webp","jamu kunyit asam":"product_jamu.webp","jahe latte":"product_jahe.webp","jahe original":"product_jahe.webp","sari kacang hijau":"product_jamu.webp","puding mix":"product_puding.webp","salad jelly":"product_puding.webp","rengginang":"product_rengginang.webp"};
+function photoFor(name){const key=String(name||'').trim().toLowerCase();return productPhotos[key]||productPhotos[key.replace(/ original$/,'')]||null;}
+function photoNode(name){const file=photoFor(name);if(!file)return null;const img=el('img');img.src='assets/'+file;img.alt=String(name);img.loading='lazy';img.className='product-photo';return img;}
+function status(message){$('status').textContent=message||'';$('status').hidden=!message;}
+function el(tag,txt,cls){const node=document.createElement(tag);if(txt!=null)node.textContent=String(txt);if(cls)node.className=cls;return node;}
+function action(label,fn){const b=el('button',label);b.type='button';b.addEventListener('click',()=>busy(b,fn));return b;}
+function empty(node,message){node.replaceChildren(el('p',message));}
+function sessionLost(){session=null;me=null;epoch++;cart.clear();addresses=[];categories=[];checkoutUncertain=false;['products','items','reward-list','orders','addresses','best-sellers','category-list'].forEach(id=>$(id).replaceChildren());$('profile-info').textContent='';$('greeting').textContent='Halo, Member';$('points').textContent='—';$('member-points').textContent='—';categoryFilter='';$('count').textContent='0';$('total').textContent=money(0);$('search').value='';$('checkout').reset();$('address-form').reset();$('app').hidden=true;$('auth').hidden=false;selectAuth('login');}
+async function raw(url,{method='GET',body,token}={}){
+  const headers={apikey:KEY,Accept:'application/json'};
+  if(token)headers.Authorization='Bearer '+token;
+  if(body!==undefined)headers['Content-Type']='application/json';
+  let response;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+  try{response=await fetch(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});}
+  catch(e){throw Object.assign(new Error('Koneksi gagal. Periksa internet dan coba lagi.'),{network:true});}finally{clearTimeout(timer);}
+  const data=await response.json().catch(()=>null);
+  if(!response.ok||!data)throw Object.assign(new Error(response.status===401?'Sesi berakhir. Masuk kembali.':'Permintaan gagal ('+response.status+'). Periksa data atau hubungi Cireng Indi.'),{status:response.status});
+  return data;
+}
+let refreshJob=null;
+async function refresh(){
+  if(!session?.refresh_token)throw new Error('Masuk kembali.');
+  const e=epoch, token=session.refresh_token;
+  if(!refreshJob)refreshJob=raw(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:token}}).then(data=>{
+    if(epoch!==e||!session)throw new Error('Sesi berubah.');
+    if(!data.access_token||!data.refresh_token)throw new Error('Sesi tidak valid.');
+    session={token:data.access_token,refresh_token:data.refresh_token};
+  }).finally(()=>{refreshJob=null;});
+  return refreshJob;
+}
+async function api(path,{method='GET',body,auth=true}={}){
+  const e=epoch;
+  if(auth&&!session)throw new Error('Silakan masuk terlebih dahulu.');
+  const token=auth?session.token:undefined;
+  try{return await raw(API+path,{method,body,token});}
+  catch(error){
+    if(!auth||error.status!==401||e!==epoch)throw error;
+    try{if(session?.token===token)await refresh();if(e!==epoch||!session)throw new Error('Sesi berubah.');}
+    catch(err){if(e===epoch)sessionLost();throw err;}
+    // Never retry a mutation automatically.
+    if(method!=='GET')throw new Error('Sesi diperbarui. Periksa hasil sebelum mengulangi tindakan.');
+    return raw(API+path,{method,body,token:session.token});
+  }
+}
+async function busy(button,fn){if(pending.size)return;pending.add(button);button.disabled=true;status('');try{await fn();}catch(e){status(e.message||'Terjadi kesalahan.');}finally{pending.delete(button);button.disabled=false;}}
+function bindForm(id,fn){$(id).addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;const b=form.querySelector('button[type=submit],button:not([type])');if(b)busy(b,()=>fn(form,Object.fromEntries(new FormData(form))));});}
+function selectAuth(view){['login','register','forgot'].forEach(id=>$(id).hidden=id!==view);document.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.auth===view)));}
+document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>{status('');selectAuth(b.dataset.auth);});
+selectAuth('login');
+async function authenticate(mode,form,data){
+  if(mode==='register'&&data.password!==data.password_confirmation)throw new Error('Konfirmasi password tidak sama.');
+  const result=await api('/api/auth/'+mode,{method:'POST',body:data,auth:false});
+  form.reset();
+  if(!result.token){if(mode==='login')throw new Error('Login belum menghasilkan sesi yang valid.');selectAuth('login');status('Pendaftaran diterima. Periksa email jika diperlukan, kemudian masuk.');return;}
+  epoch++;session={token:result.token,refresh_token:result.refresh_token};cart.clear();checkoutUncertain=false;
+  try{await loadMe();}catch(e){sessionLost();throw e;}
+  $('auth').hidden=true;$('app').hidden=false;
+  await openView('home');
+}
+bindForm('login',(f,d)=>authenticate('login',f,d));
+bindForm('register',(f,d)=>authenticate('register',f,d));
+bindForm('forgot',async(f,d)=>{await api('/api/auth/forgot-password',{method:'POST',body:d,auth:false});f.reset();status('Jika email terdaftar, tautan reset password akan dikirim.');});
+async function loadMe(){const e=epoch;const data=await api('/api/me');if(e!==epoch)return;me=data;$('greeting').textContent='Halo, '+(data.user?.name||'Member');$('points').textContent=Number.isFinite(data.points)?data.points:'—';$('member-points').textContent=$('points').textContent;$('profile-info').textContent=[data.user?.name,data.user?.username,data.user?.email].filter(Boolean).join('\n');}
+$('refresh').onclick=()=>busy($('refresh'),loadMe);
+async function openView(name){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==name);document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===name)));if(name==='home'||name==='catalog')await loadCatalog();if(name==='cart'){renderCart();await loadAddresses();}if(name==='rewards'){await loadMe();await loadRewards();}if(name==='history')await loadOrders();if(name==='profile')await loadAddresses();}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>busy(b,()=>openView(b.dataset.view)));
+async function loadCatalog(){const e=epoch;const result=await api('/api/catalog',{auth:false});if(e!==epoch)return;categories=result.categories||[];renderCategories();renderCatalog();renderBest();}
+function renderCategories(){
+ const node=$('category-list');node.replaceChildren();
+ if(categoryFilter&&!categories.some(c=>c.name===categoryFilter))categoryFilter='';
+ for(const name of ['',...categories.map(c=>c.name)]){const b=el('button',name||'Semua');b.type='button';b.setAttribute('aria-current',String(name===categoryFilter));b.onclick=()=>{categoryFilter=name;renderCategories();renderCatalog();};node.append(b);}
+}
+function addVariant(p,v){const id=Number(v.id);if(!Number.isSafeInteger(id)||id<=0)throw new Error('Varian tidak tersedia.');const quantity=(cart.get(id)?.quantity||0)+1;if(quantity>Number(v.stock))throw new Error('Jumlah melebihi stok.');cart.set(id,{id,name:p.name+' — '+v.name,price:Number(v.price),quantity,stock:Number(v.stock)});renderCart();status('Produk ditambahkan ke keranjang.');}
+function productCard(p){const card=el('article',null,'product-card');const img=photoNode(p.name);if(img)card.append(img);const details=el('div',null,'product-detail');details.append(el('h3',p.name),el('p',p.description||''));for(const v of p.variants||[]){const line=el('div',null,'variant-row');const info=el('div');info.append(el('strong',v.name+' · '+money(v.price)),el('small','Stok '+v.stock));const b=action('+',()=>addVariant(p,v));b.setAttribute('aria-label','Tambah '+p.name+' '+v.name);b.disabled=!(Number(v.stock)>0&&Number(v.id)>0);line.append(info,b);details.append(line);}card.append(details);return card;}
+function renderCatalog(){const node=$('products');node.replaceChildren();const query=$('search').value.trim().toLowerCase();let count=0;for(const cat of categories){if(categoryFilter&&cat.name!==categoryFilter)continue;let rows=[];for(const p of cat.products||[]){if(query&&!String(p.name).toLowerCase().includes(query))continue;rows.push(productCard(p));count++;}if(rows.length)node.append(el('h3',cat.name,'category-title'),...rows);}if(!count)empty(node,'Produk tidak ditemukan.');}
+function renderBest(){const node=$('best-sellers');node.replaceChildren();const products=categories.flatMap(c=>c.products||[]).filter(p=>p.best_seller);for(const p of products){const card=el('article',null,'best-card');const img=photoNode(p.name);if(img)card.append(img);card.append(el('strong',p.name));const prices=(p.variants||[]).map(v=>Number(v.price)).filter(Number.isFinite);if(prices.length)card.append(el('small','Mulai '+money(Math.min(...prices))));card.append(action('Lihat produk',async()=>{categoryFilter='';$('search').value=p.name;await openView('catalog');}));node.append(card);}if(!products.length)empty(node,'Belum ada produk best seller.');}
+$('search').addEventListener('input',renderCatalog);
+function renderCart(){const node=$('items');node.replaceChildren();let total=0,count=0;for(const item of cart.values()){total+=item.price*item.quantity;count+=item.quantity;const row=el('article',null,'entry');row.append(el('strong',item.name),el('p',item.quantity+' × '+money(item.price)),action('Kurangi 1',()=>{if(--item.quantity<=0)cart.delete(item.id);renderCart();}),action('Tambah 1',()=>{if(item.quantity>=item.stock)throw new Error('Jumlah melebihi stok.');item.quantity++;renderCart();}),action('Hapus',()=>{cart.delete(item.id);renderCart();}));node.append(row);}$('count').textContent=count;$('total').textContent=money(total);if(!count)empty(node,'Keranjang masih kosong.');}
+async function loadAddresses(){const e=epoch;const r=await api('/api/addresses');if(e!==epoch)return;addresses=r.addresses||[];const node=$('addresses'),sel=$('address-select');const selected=sel.value;node.replaceChildren();sel.replaceChildren(new Option('Pilih alamat',''));for(const a of addresses){const id=Number(a.id);if(!Number.isSafeInteger(id)||id<=0)continue;const row=el('article',null,'entry');row.append(el('strong',a.label),el('p',[a.receiver_name,a.phone,a.address].filter(Boolean).join(' · ')),action('Hapus alamat',async()=>{if(!confirm('Hapus alamat ini?'))return;await api('/api/addresses/'+id,{method:'DELETE'});await loadAddresses();}));node.append(row);sel.add(new Option(a.label+' — '+a.address,String(id)));}if([...sel.options].some(o=>o.value===selected))sel.value=selected;if(!node.children.length)empty(node,'Belum ada alamat.');updateFulfillment();}
+function updateFulfillment(){const delivery=$('fulfillment').value==='delivery';$('address-label').hidden=!delivery;$('address-select').required=delivery;$('address-hint').hidden=!delivery||addresses.length>0;}
+$('fulfillment').onchange=updateFulfillment;
+bindForm('address-form',async(f,d)=>{d.is_default=f.elements.is_default.checked;await api('/api/addresses',{method:'POST',body:d});f.reset();await loadAddresses();status('Alamat tersimpan.');});
+function validSchedule(value,fulfillment){if(!value)return null;const dt=new Date(value+':00+08:00'),now=Date.now();if(!Number.isFinite(+dt)||+dt<now||+dt>now+20*86400000)throw new Error('Jadwal harus di masa depan, maksimal 20 hari.');const time=value.slice(11,16);if(fulfillment==='delivery'&&(time<'06:00'||time>'19:00'))throw new Error('Jadwal delivery 06.00–19.00 WITA.');return value.replace('T',' ')+':00';}
+bindForm('checkout',async(f,d)=>{if(checkoutUncertain)throw new Error('Status pesanan sebelumnya belum pasti. Periksa riwayat dan hubungi Cireng Indi sebelum membuat ulang.');if(!cart.size)throw new Error('Keranjang kosong.');if(d.fulfillment==='delivery'&&!addresses.some(a=>String(a.id)===d.address_id))throw new Error('Pilih alamat pengiriman.');const body={items:[...cart.values()].map(i=>({variant_id:i.id,quantity:i.quantity})),payment_method:'cod',fulfillment:d.fulfillment,scheduled_at:validSchedule(d.scheduled_at,d.fulfillment),notes:d.notes||'',address_id:d.fulfillment==='delivery'?Number(d.address_id):null};if(!confirm('Kirim pesanan COD sekarang?'))return;const e=epoch;let r;try{r=await api('/api/orders',{method:'POST',body});}catch(err){checkoutUncertain=true;throw new Error('Pesanan belum dapat dipastikan. Periksa riwayat pesanan atau hubungi Cireng Indi. Jangan langsung mengulang.');}if(e!==epoch)return;if(!r.order?.order_number){checkoutUncertain=true;throw new Error('Respons pesanan tidak lengkap. Periksa riwayat sebelum mengulang.');}cart.clear();f.reset();renderCart();status('Pesanan '+r.order.order_number+' berhasil dibuat.');await openView('history');});
+async function loadRewards(){const e=epoch;const r=await api('/api/rewards',{auth:false});if(e!==epoch)return;const node=$('reward-list');node.replaceChildren();for(const reward of r.rewards||[]){const id=Number(reward.id);const card=el('article',null,'entry');const img=photoNode(reward.product_name);if(img)card.append(img);card.append(el('h3',reward.product_name),el('p',reward.variant_name+' · '+reward.points+' poin · Stok '+reward.stock));const b=action('Tukar reward',async()=>{if(!confirm('Tukar '+reward.points+' poin?'))return;try{await api('/api/rewards/'+id+'/redeem',{method:'POST'});}catch(e){throw new Error('Penukaran belum dapat dipastikan. Periksa saldo sebelum mencoba kembali.');}status('Reward berhasil ditukar.');await loadMe();await loadRewards();});b.disabled=!(id>0&&Number(reward.stock)>0&&Number(me?.points)>=Number(reward.points));card.append(b);node.append(card);}if(!node.children.length)empty(node,'Belum ada reward aktif.');}
+async function loadOrders(){const e=epoch;const r=await api('/api/orders');if(e!==epoch)return;const node=$('orders');node.replaceChildren();for(const o of r.orders?.data||[]){const card=el('article',null,'entry');card.append(el('strong',o.order_number),el('p',String(o.status||'').replaceAll('_',' ')+' · '+o.fulfillment+' · '+money(o.product_total)),el('p',o.scheduled_at||'Tanpa jadwal khusus'));node.append(card);}if(!node.children.length)empty(node,'Belum ada pesanan.');}
+$('logout').onclick=()=>busy($('logout'),async()=>{try{await api('/api/auth/logout',{method:'POST'});}finally{sessionLost();status('Anda telah keluar.');}});
