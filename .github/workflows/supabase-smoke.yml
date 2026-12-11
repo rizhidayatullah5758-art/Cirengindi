@@ -33,4 +33,9 @@ jobs:
           curl -fsS --max-time 20 -X OPTIONS -H 'Origin: https://cirengindi.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: apikey,authorization,content-type' -D /tmp/cors.headers -o /dev/null "$base/api/auth/login"
           grep -i '^access-control-allow-origin:' /tmp/cors.headers
           grep -i '^access-control-allow-headers:' /tmp/cors.headers
-          echo "PASS: public catalog, rewards, protected routes and CORS; no writes or customer data"
+          push=https://lscwmlxsvmakhnzknvrr.supabase.co/functions/v1/ci-web-push
+          code=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' -H "apikey: $key" "$push/public-key")
+          echo "Unauthenticated push key: $code"; test "$code" = 401
+          code=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' -X POST -H "Content-Type: application/json" -H "x-ci-dispatch-secret: invalid" -d '{}' "$push/dispatch")
+          echo "Unauthorized push dispatcher: $code"; test "$code" = 403
+          echo "PASS: public catalog, rewards, protected routes, CORS, and Web Push authorization; no writes or customer data"
