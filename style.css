@@ -998,3 +998,6 @@ a {
         font-size: 8px;
     }
 }
+
+/* Responsive tablet and mobile QA */
+.app{max-width:960px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}.bottom-navigation{max-width:960px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:2px}.bottom-navigation button{min-width:0;min-height:48px;white-space:normal;padding:4px 2px;font-size:10px;line-height:1.2;overflow-wrap:anywhere}.product-card,.product-content{min-width:0;overflow-wrap:anywhere}.product-option{font-size:16px;max-width:100%}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-text{min-width:0}.brand-header{gap:12px}.nav-item:focus-visible,.order-btn:focus-visible{outline:3px solid #f4c62b;outline-offset:2px}@media(min-width:700px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.slide{padding:24px}.bottom-navigation button{font-size:13px}}@media(max-width:350px){.brand-text h1{font-size:23px}.product-grid{grid-template-columns:1fr}.bottom-navigation button{font-size:9px}}

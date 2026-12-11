@@ -35,16 +35,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
-        if (!found && slides.length > 0) {
-            slides[0].classList.add("active");
-            return;
-        }
+        if (!found && slides.length > 0) { showSlide(slides[0].id); return; }
 
         navItems.forEach((item) => {
 
             const itemTarget =
                 item.getAttribute("href") ||
-                item.dataset.target;
+                (item.dataset.slide ? '#'+item.dataset.slide : item.dataset.target);
 
             if (itemTarget === `#${target}`) {
                 item.classList.add("active");
@@ -71,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const target =
                 item.getAttribute("href") ||
-                item.dataset.target;
+                (item.dataset.slide ? '#'+item.dataset.slide : item.dataset.target);
 
             if (!target || !target.startsWith("#")) {
                 return;
@@ -210,25 +207,7 @@ document.addEventListener("DOMContentLoaded", () => {
        TOMBOL WHATSAPP
     ===================================================== */
 
-    const whatsappLinks =
-        document.querySelectorAll(
-            'a[href*="wa.me"], a[href*="whatsapp"]'
-        );
-
-    whatsappLinks.forEach((link) => {
-
-        link.addEventListener("click", (event) => {
-
-            event.preventDefault();
-
-            openWhatsApp(
-                "Halo Cireng Indi, saya ingin bertanya mengenai produk dan pemesanan."
-            );
-
-        });
-
-    });
-
+    // Preserve original WhatsApp phone numbers and package messages.
 
     /* =====================================================
        INSTAGRAM
@@ -318,7 +297,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!selectedOption) return;
 
             const price =
-                selectedOption.dataset.price;
+                selectedOption.dataset.price || selectedOption.value.match(/Rp\s*[\d.]+/i)?.[0];
 
             if (price) {
                 priceElement.textContent =
@@ -343,6 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("keydown", (event) => {
 
+        if (event.target.closest("input,select,textarea,button,a,[contenteditable]")) return;
         if (
             event.key !== "ArrowLeft" &&
             event.key !== "ArrowRight"
