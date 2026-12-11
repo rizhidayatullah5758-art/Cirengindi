@@ -1147,7 +1147,7 @@
 <main>
 <section id="auth" class="panel auth-panel"><div class="auth-heading"><img src="ci-assets/logo_cireng_indi.png" alt="Cireng Indi"><span class="eyebrow">CIRENG INDI MEMBER</span><h1>Hai, Sahabat Indi!</h1><p>Pesan camilan favorit dan kumpulkan Cireng Points langsung dari website.</p></div><div class="tabs" aria-label="Akun"><button type="button" data-auth="login">Masuk</button><button type="button" data-auth="register">Daftar</button><button type="button" data-auth="forgot">Lupa password</button></div>
 <form id="login"><label>Username<input name="username" required maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Masuk</button></form>
-<form id="register" hidden><label>Nama lengkap<input name="name" required maxlength="100" autocomplete="name"></label><label>Username<input name="username" required minlength="4" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Nomor WhatsApp (opsional)<input name="phone" type="tel" maxlength="30" autocomplete="tel"></label><label>Password (minimal 8 karakter)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Ulangi password<input name="password_confirmation" type="password" required minlength="8" autocomplete="new-password"></label><button class="primary">Daftar member</button></form>
+<form id="register" hidden><label>Nama lengkap<input name="name" required maxlength="100" autocomplete="name"></label><label>Username<input name="username" required minlength="4" maxlength="20" pattern="[A-Za-z0-9._]{4,20}" title="4–20 karakter: huruf, angka, titik, atau garis bawah" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Nomor WhatsApp (opsional)<input name="phone" type="tel" maxlength="30" autocomplete="tel"></label><label>Password (minimal 8 karakter)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Ulangi password<input name="password_confirmation" type="password" required minlength="8" autocomplete="new-password"></label><button class="primary">Daftar member</button></form>
 <form id="forgot" hidden><label>Email terdaftar<input name="email" type="email" required autocomplete="email"></label><button class="primary">Kirim tautan pemulihan</button></form></section>
 <p id="status" role="status" aria-live="polite" tabindex="-1" hidden></p>
 <section id="app" hidden>
@@ -1230,14 +1230,22 @@ function selectAuth(view){['login','register','forgot'].forEach(id=>$(id).hidden
 memberRoot.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>{status('');selectAuth(b.dataset.auth);});
 selectAuth('login');
 async function authenticate(mode,form,data){
-  if(mode==='register'&&data.password!==data.password_confirmation)throw new Error('Konfirmasi password tidak sama.');
+  data.username=String(data.username||'').trim().toLowerCase();
+  if(mode==='register'){
+    if(!/^[a-z0-9._]{4,20}$/.test(data.username))throw new Error('Username harus 4–20 karakter: huruf, angka, titik atau garis bawah.');
+    if(!String(data.name||'').trim())throw new Error('Nama lengkap wajib diisi.');
+    if(data.password!==data.password_confirmation)throw new Error('Konfirmasi password tidak sama.');
+  }
   const result=await api('/api/auth/'+mode,{method:'POST',body:data,auth:false});
   form.reset();
   if(!result.token){if(mode==='login')throw new Error('Login belum menghasilkan sesi yang valid.');selectAuth('login');status('Pendaftaran diterima. Periksa email jika diperlukan, kemudian masuk.');return;}
   epoch++;session={token:result.token,refresh_token:result.refresh_token};cart.clear();checkoutUncertain=false;checkoutDraft=null;
   try{await loadMe();}catch(e){sessionLost();throw e;}
+  await resetForeignPush().catch(()=>{});
+  restoreCheckout();
   $('auth').hidden=true;$('app').hidden=false;
-  await openView(location.hash==='#member-notifications'?'notifications':'home');
+  await openView(checkoutDraft?'cart':(notificationEntry||location.hash==='#member-notifications')?'notifications':'home');
+  if(checkoutDraft)status('Ada pesanan yang belum terkonfirmasi. Gunakan Periksa / kirim ulang pesanan untuk mengecek dengan ID yang sama.');
 }
 bindForm('login',(f,d)=>authenticate('login',f,d));
 bindForm('register',(f,d)=>authenticate('register',f,d));
@@ -1264,9 +1272,31 @@ function updateFulfillment(){memberRoot.querySelectorAll('[data-mode]').forEach(
 $('fulfillment').onchange=updateFulfillment;
 bindForm('address-form',async(f,d)=>{d.is_default=f.elements.is_default.checked;await api('/api/addresses',{method:'POST',body:d});f.reset();await loadAddresses();status('Alamat tersimpan.');});
 function validSchedule(value,fulfillment){if(!value)return null;const dt=new Date(value+':00+08:00'),now=Date.now();if(!Number.isFinite(+dt)||+dt<now||+dt>now+20*86400000)throw new Error('Jadwal harus di masa depan, maksimal 20 hari.');const time=value.slice(11,16);if(fulfillment==='delivery'&&(time<'06:00'||time>'19:00'))throw new Error('Jadwal delivery 06.00–19.00 WITA.');return dt.toISOString();}
+// Save only an unresolved checkout in the current tab. No password or JWT is persisted.
+const draftKey=()=>me?.user?.id?'ci-pending-checkout:'+me.user.id:null;
+function saveCheckout(){
+ const key=draftKey();if(!key)return false;
+ try{sessionStorage.setItem(key,JSON.stringify({draft:checkoutDraft,items:[...cart.values()]}));return true;}catch{return false;}
+}
+function clearSavedCheckout(){try{const key=draftKey();if(key)sessionStorage.removeItem(key);}catch{}}
+function restoreCheckout(){
+ const key=draftKey();if(!key)return;
+ try{
+  const data=JSON.parse(sessionStorage.getItem(key)||'null');
+  if(!data)return;
+  const d=data.draft,items=data.items;
+  if(!d||typeof d.p_request_id!=='string'||!/^[0-9a-f-]{36}$/i.test(d.p_request_id)||!Array.isArray(items)||!items.length||items.length>100||!Array.isArray(d.p_items)||d.p_items.length!==items.length)return;
+  if(!items.every(i=>Number.isSafeInteger(i.id)&&i.id>0&&Number.isSafeInteger(i.quantity)&&i.quantity>=1&&i.quantity<=100&&Number.isFinite(i.price)&&i.price>=0&&typeof i.name==='string'))return;
+  cart=new Map(items.map(i=>[i.id,i]));checkoutDraft=d;checkoutUncertain=true;
+  $('fulfillment').value=d.p_fulfillment==='delivery'?'delivery':'pickup';
+  $('use-points').checked=Number(d.p_points)>0;
+  $('checkout').elements.notes.value=String(d.p_notes||'');
+  renderCart();
+ }catch{}
+}
 function cartSubtotal(){return [...cart.values()].reduce((sum,i)=>sum+i.price*i.quantity,0);}
 function pointsForCheckout(){return $('use-points').checked?Math.max(0,Math.min(1000000,Math.floor(Number(me?.points)||0),Math.floor(cartSubtotal()/500))):0;}
-function updateDiscount(){const max=Math.max(0,Math.min(1000000,Math.floor(Number(me?.points)||0),Math.floor(cartSubtotal()/500)));const points=checkoutDraft?.p_points??pointsForCheckout();$('checkout-balance').textContent=(Number(me?.points)||0)+' poin tersedia · maksimal '+max+' poin untuk pesanan ini';$('use-points').disabled=!!checkoutDraft||max===0;$('discount-estimate').textContent=money(points*500);$('net-estimate').textContent=money(Math.max(0,cartSubtotal()-points*500));}
+function updateDiscount(){const max=Math.max(0,Math.min(1000000,Math.floor(Number(me?.points)||0),Math.floor(cartSubtotal()/500)));const points=checkoutDraft?.p_points??pointsForCheckout();$('checkout-balance').textContent=checkoutDraft?'Pesanan sebelumnya menggunakan '+checkoutDraft.p_points+' poin.':(Number(me?.points)||0)+' poin tersedia · maksimal '+max+' poin untuk pesanan ini';$('use-points').disabled=!!checkoutDraft||max===0;$('discount-estimate').textContent=money(points*500);$('net-estimate').textContent=money(Math.max(0,cartSubtotal()-points*500));}
 $('use-points').onchange=updateDiscount;
 function uuid(){if(globalThis.crypto?.randomUUID)return globalThis.crypto.randomUUID();const b=globalThis.crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(v=>v.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
 async function rest(path,{method='GET',body}={}){if(!session)throw new Error('Silakan masuk terlebih dahulu.');const e=epoch;const token=session.token;try{return await raw(BASE+'/rest/v1/'+path,{method,body,token});}catch(err){if(err.status!==401||e!==epoch)throw err;if(session?.token===token)await refresh();if(e!==epoch||!session)throw err;return raw(BASE+'/rest/v1/'+path,{method,body,token:session.token});}}
@@ -1277,19 +1307,20 @@ bindForm('checkout',async(f,d)=>{
   const chosen=pointsForCheckout(),scheduled=validSchedule(d.scheduled_at,d.fulfillment);
   if(!confirm('Kirim pesanan COD dengan estimasi '+money(cartSubtotal()-chosen*500)+'?'))return;
   checkoutDraft={p_request_id:uuid(),p_items:[...cart.values()].map(i=>({variant_id:i.id,quantity:i.quantity})),p_fulfillment:d.fulfillment,p_scheduled_at:scheduled,p_notes:d.notes||'',p_address_id:d.fulfillment==='delivery'?Number(d.address_id):null,p_points:chosen};
+  if(!saveCheckout()){checkoutDraft=null;throw new Error('Penyimpanan sesi browser tidak tersedia. Aktifkan penyimpanan sebelum checkout agar pesanan tidak dobel saat koneksi putus.');}
  }
  const e=epoch;let r;
  try{r=await rest('rpc/ci_web_checkout',{method:'POST',body:checkoutDraft});}
  catch(err){
   if(e!==epoch)return;
   if(err.code==='P0001'&&['INSUFFICIENT_POINTS','INSUFFICIENT_STOCK','PRODUCT_UNAVAILABLE','INVALID_SCHEDULE','INVALID_ITEMS','INVALID_POINTS','INVALID_FULFILLMENT','ADDRESS_REQUIRED','ADDRESS_NOT_FOUND','MEMBER_NOT_ELIGIBLE','CART_EMPTY'].includes(err.reason)){
-   checkoutDraft=null;checkoutUncertain=false;renderCart();throw err;
+   clearSavedCheckout();checkoutDraft=null;checkoutUncertain=false;renderCart();throw err;
   }
-  checkoutUncertain=true;renderCart();throw new Error('Status pesanan belum pasti. Tekan Periksa / kirim ulang pesanan untuk menggunakan ID yang sama tanpa membuat pesanan ganda. Jangan tutup halaman.');
+  checkoutUncertain=true;renderCart();throw new Error('Status pesanan belum pasti. Tekan Periksa / kirim ulang pesanan untuk menggunakan ID yang sama tanpa membuat pesanan ganda. Jika halaman dimuat ulang, masuk dengan akun yang sama di tab ini untuk melanjutkan.');
  }
  if(e!==epoch)return;
  if(!r.order?.order_number){checkoutUncertain=true;renderCart();throw new Error('Respons belum lengkap. Gunakan tombol Periksa / kirim ulang pesanan.');}
- checkoutDraft=null;checkoutUncertain=false;cart.clear();f.reset();updateFulfillment();renderCart();
+ clearSavedCheckout();checkoutDraft=null;checkoutUncertain=false;cart.clear();f.reset();updateFulfillment();renderCart();
  status('Pesanan '+r.order.order_number+' berhasil dibuat. Total COD '+money(r.order.total)+'.');
  try{await loadMe();}catch(err){/* Order is committed; do not report a checkout failure. */}
  try{await openView('history');}catch(err){status('Pesanan '+r.order.order_number+' berhasil dibuat. Riwayat belum dapat dimuat.');}
@@ -1298,23 +1329,45 @@ async function loadRewards(){const e=epoch;const r=await api('/api/rewards',{aut
 async function loadOrders(){const e=epoch,uid=me?.user?.id;if(!uid)throw new Error('Sesi member tidak lengkap.');const q=new URLSearchParams({select:'order_number,status,fulfillment,scheduled_at,subtotal,total,shipping_fee,points_spent,points_discount',member_id:'eq.'+uid,order:'created_at.desc',limit:'100'});const rows=await rest('ci_orders?'+q);if(e!==epoch)return;const node=$('orders');node.replaceChildren();const names={pending:'Pesanan diterima',processing:'Diproses',shipped:'Dikirim',completed:'Selesai',cancelled:'Dibatalkan'};for(const o of rows||[]){const card=el('article',null,'entry');card.append(el('strong',o.order_number),el('p',(names[o.status]||o.status)+' · '+o.fulfillment+' · '+money(o.total)),el('p','Subtotal produk '+money(o.subtotal)));if(o.points_spent>0)card.append(el('p','Potongan '+o.points_spent+' poin ('+money(o.points_discount)+')'));card.append(el('p',o.scheduled_at?new Date(o.scheduled_at).toLocaleString('id-ID',{timeZone:'Asia/Makassar'})+' WITA':'Tanpa jadwal khusus'));node.append(card);}if(!node.children.length)empty(node,'Belum ada pesanan.');}
 $('logout').onclick=()=>busy($('logout'),async()=>{if(checkoutDraft)throw new Error('Selesaikan pemeriksaan pesanan di keranjang sebelum keluar.');if(typeof deactivatePush==='function')await deactivatePush(true).catch(()=>{});try{await api('/api/auth/logout',{method:'POST'});}finally{sessionLost();status('Anda telah keluar.');}});
 
-async function loadPointHistory(){const node=$('point-history'),e=epoch;node.replaceChildren(el('p','Memuat riwayat poin…'));const uid=me?.user?.id;if(!uid){empty(node,'Riwayat poin belum tersedia untuk sesi ini.');return;}const query=new URLSearchParams({select:'delta,description,created_at,business_code',member_id:'eq.'+uid,order:'created_at.desc',limit:'30'});try{const rows=await raw(BASE+'/rest/v1/point_ledger?'+query,{token:session.token});if(e!==epoch)return;if(!Array.isArray(rows)||!rows.length){empty(node,'Belum ada riwayat poin.');return;}node.replaceChildren();for(const r of rows){const row=el('div',null,'point-row');const info=el('div');const date=new Date(r.created_at);info.append(el('strong',r.description||'Perubahan poin'),el('small',Number.isFinite(+date)?date.toLocaleDateString('id-ID',{timeZone:'Asia/Makassar'}):'—'));if(r.business_code&&r.business_code!=='cireng_indi')info.append(el('small','Program: '+r.business_code));row.append(info,el('strong',(r.delta>0?'+':'')+r.delta+' poin'));node.append(row);}}catch(err){if(e===epoch)empty(node,'Riwayat belum dapat dimuat. Coba muat ulang saldo.');}}
+async function loadPointHistory(){const node=$('point-history'),e=epoch;node.replaceChildren(el('p','Memuat riwayat poin…'));const uid=me?.user?.id;if(!uid){empty(node,'Riwayat poin belum tersedia untuk sesi ini.');return;}const query=new URLSearchParams({select:'delta,description,created_at,business_code',member_id:'eq.'+uid,order:'created_at.desc',limit:'30'});try{const rows=await rest('point_ledger?'+query);if(e!==epoch)return;if(!Array.isArray(rows)||!rows.length){empty(node,'Belum ada riwayat poin.');return;}node.replaceChildren();for(const r of rows){const row=el('div',null,'point-row');const info=el('div');const date=new Date(r.created_at);info.append(el('strong',r.description||'Perubahan poin'),el('small',Number.isFinite(+date)?date.toLocaleDateString('id-ID',{timeZone:'Asia/Makassar'}):'—'));if(r.business_code&&r.business_code!=='cireng_indi')info.append(el('small','Program: '+r.business_code));row.append(info,el('strong',(r.delta>0?'+':'')+r.delta+' poin'));node.append(row);}}catch(err){if(e===epoch)empty(node,'Riwayat belum dapat dimuat. Coba muat ulang saldo.');}}
 
 
 'use strict';
 const PUSH_API=BASE+'/functions/v1/ci-web-push';
 let pushRegistration=null,pushReady=null,pushOwner=null;
+try{pushOwner=localStorage.getItem('ci-push-owner');}catch{}
+function rememberPushOwner(uid){pushOwner=uid;try{if(uid)localStorage.setItem('ci-push-owner',uid);else localStorage.removeItem('ci-push-owner');}catch{}}
 const pushSupported=()=>window.isSecureContext&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 function showPushMessage(msg){$('push-state').textContent=msg;}
 function preparePush(){
  if(pushReady)return pushReady;
  if(!pushSupported()){showPushMessage('Push belum tersedia di browser ini. Pada iPhone/iPad, buka melalui Safari lalu Tambahkan ke Layar Utama (iOS/iPadOS 16.4+).');return null;}
- pushReady=navigator.serviceWorker.register('/ci-member-sw.js',{scope:'/'}).then(reg=>{pushRegistration=reg;return reg;}).catch(()=>null);
+ pushReady=(async()=>{
+ const current=await navigator.serviceWorker.getRegistration('/');
+ const worker=current?.active||current?.waiting||current?.installing;
+ if(worker&&new URL(worker.scriptURL).pathname!=='/ci-member-sw.js')throw Error('Service worker website lain masih aktif.');
+ const reg=await navigator.serviceWorker.register('/ci-member-sw.js',{scope:'/'});
+ const active=reg.active||await new Promise(resolve=>{
+  const w=reg.installing||reg.waiting;
+  if(!w){resolve(null);return;}
+  const timer=setTimeout(()=>resolve(null),12000);
+  function changed(){if(w.state==='activated'||w.state==='redundant'){clearTimeout(timer);w.removeEventListener('statechange',changed);resolve(w.state==='activated'?w:null);}}
+  w.addEventListener('statechange',changed);changed();
+ });
+ if(!active)throw Error('Service worker belum aktif.');
+ pushRegistration=reg;return reg;
+ })().catch(()=>{pushReady=null;return null;});
  return pushReady;
 }
 function fromB64(s){const p=s+'='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(p.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
-async function pushCall(path,body){if(!session)throw Error('Masuk dulu ke akun Member.');return raw(PUSH_API+'/'+path,{method:body?'POST':'GET',body,token:session.token});}
+async function pushCall(path,body){if(!session)throw Error('Masuk dulu ke akun Member.');const e=epoch,token=session.token;try{return await raw(PUSH_API+'/'+path,{method:body?'POST':'GET',body,token});}catch(err){if(err.status!==401||e!==epoch)throw err;if(session?.token===token)await refresh();if(e!==epoch||!session)throw err;return raw(PUSH_API+'/'+path,{method:body?'POST':'GET',body,token:session.token});}}
 async function syncPushUI(){if(!pushSupported())return;const reg=await preparePush();if(!reg){showPushMessage('Service worker belum siap. Coba muat ulang.');return;}const sub=await reg.pushManager.getSubscription();if(Notification.permission==='denied'){showPushMessage('Izin notifikasi diblokir. Ubah melalui pengaturan browser/perangkat.');return;}showPushMessage(sub&&pushOwner===me?.user?.id?'Notifikasi aktif untuk akun ini.':'Tekan Aktifkan untuk menghubungkan notifikasi ke akun ini.');}
+async function resetForeignPush(){
+ if(!pushSupported())return;
+ const reg=await preparePush();if(!reg)return;
+ const sub=await reg.pushManager.getSubscription();
+ if(sub&&pushOwner!==me?.user?.id){await sub.unsubscribe();rememberPushOwner(null);}
+}
 async function activatePush(){
  if(!pushSupported())throw Error('Browser ini belum mendukung push. Untuk iPhone/iPad, tambahkan halaman Member ke Layar Utama.');
  // Permission prompt must run immediately from the user gesture, especially on iOS.
@@ -1324,9 +1377,9 @@ async function activatePush(){
  let sub=await reg.pushManager.getSubscription();
  if(sub){const old=sub.options?.applicationServerKey;if(old){const a=new Uint8Array(old),b=fromB64(k.public_key);if(a.length!==b.length||a.some((v,i)=>v!==b[i])){await sub.unsubscribe();sub=null;}}}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:fromB64(k.public_key)});
- await pushCall('register',sub.toJSON());pushOwner=me?.user?.id||null;showPushMessage('Notifikasi aktif. Pesan uji masuk dalam antrean pengiriman.');status('Notifikasi push berhasil didaftarkan.');
+ await pushCall('register',sub.toJSON());rememberPushOwner(me?.user?.id||null);showPushMessage('Notifikasi aktif. Pesan uji masuk dalam antrean pengiriman.');status('Notifikasi push berhasil didaftarkan.');
 }
-async function deactivatePush(silent=false){if(!pushSupported())return;const reg=await preparePush();if(!reg)return;const sub=await reg.pushManager.getSubscription();if(sub){let removed=false;try{await pushCall('remove',{endpoint:sub.endpoint});removed=true;}catch{}const unsubscribed=await sub.unsubscribe().catch(()=>false);if(!removed&&!unsubscribed&&!silent)throw Error('Tidak dapat menonaktifkan langganan. Coba lagi.');}pushOwner=null;showPushMessage('Notifikasi perangkat dinonaktifkan.');if(!silent)status('Notifikasi dinonaktifkan.');}
+async function deactivatePush(silent=false){if(!pushSupported())return;const reg=await preparePush();if(!reg)return;const sub=await reg.pushManager.getSubscription();if(sub){let removed=false;try{await pushCall('remove',{endpoint:sub.endpoint});removed=true;}catch{}const unsubscribed=await sub.unsubscribe().catch(()=>false);if(!removed&&!unsubscribed&&!silent)throw Error('Tidak dapat menonaktifkan langganan. Coba lagi.');}rememberPushOwner(null);showPushMessage('Notifikasi perangkat dinonaktifkan.');if(!silent)status('Notifikasi dinonaktifkan.');}
 $('enable-push').onclick=()=>busy($('enable-push'),activatePush);
 $('disable-push').onclick=()=>busy($('disable-push'),()=>deactivatePush());
 async function loadNotifications(){const node=$('notifications-list'),uid=me?.user?.id,e=epoch;node.replaceChildren(el('p','Memuat notifikasi…'));if(!uid)return;const q=new URLSearchParams({select:'id,title,body,created_at,read_at',user_id:'eq.'+uid,business_code:'eq.cireng_indi',order:'created_at.desc',limit:'50'});try{const rows=await rest('notifications?'+q);if(e!==epoch)return;node.replaceChildren();for(const n of rows||[]){const card=el('article',null,'entry');card.append(el('strong',n.title),el('p',n.body),el('small',new Date(n.created_at).toLocaleString('id-ID',{timeZone:'Asia/Makassar'})+' WITA'));node.append(card);}if(!node.children.length)empty(node,'Belum ada notifikasi.');}catch(err){if(e===epoch)empty(node,'Notifikasi belum dapat dimuat. Coba lagi.');}await syncPushUI();}
@@ -1334,8 +1387,9 @@ async function loadNotifications(){const node=$('notifications-list'),uid=me?.us
 
 const publicSite=document.getElementById('public-site');
 const entry=document.querySelector('a.member-nav');
-let priorScroll=0;
+let priorScroll=0, notificationEntry=false;
 function openMember(notifications=false){
+ notificationEntry=notifications;
  if(memberHost.hidden)priorScroll=window.scrollY;
  publicSite.hidden=true;memberHost.hidden=false;
  entry.setAttribute('aria-expanded','true');
@@ -1344,6 +1398,7 @@ function openMember(notifications=false){
  if(notifications&&session)openView('notifications').catch(e=>status(e.message));
 }
 function closeMember(){
+ notificationEntry=false;
  memberHost.hidden=true;publicSite.hidden=false;
  entry.setAttribute('aria-expanded','false');
  document.body.classList.remove('ci-member-open');
@@ -1351,6 +1406,7 @@ function closeMember(){
  window.scrollTo(0,priorScroll);entry.focus({preventScroll:true});
 }
 entry.addEventListener('click',e=>{e.preventDefault();openMember();});
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='CI_MEMBER_NOTIFICATIONS'){openMember(true);}});
 memberRoot.querySelectorAll('[data-close-member]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();closeMember();}));
 memberRoot.querySelectorAll('a[href="#reward-list"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('reward-list').scrollIntoView({block:'start'});}));
 window.addEventListener('hashchange',()=>{if(/^#member(?:-notifications)?$/.test(location.hash))openMember(location.hash==='#member-notifications');});

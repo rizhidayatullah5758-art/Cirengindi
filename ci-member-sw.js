@@ -9,5 +9,5 @@ self.addEventListener('push',event=>{
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
- event.waitUntil((async()=>{const url=new URL(self.registration.scope);url.hash='member-notifications';const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const client of windows){if(client.url.startsWith(self.registration.scope)){await client.focus();await client.navigate(url.href);return;}}await self.clients.openWindow(url.href);})());
+ event.waitUntil((async()=>{const url=new URL(self.registration.scope);url.hash='member-notifications';const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const client of windows){if(client.url.startsWith(self.registration.scope)){await client.focus();client.postMessage({type:'CI_MEMBER_NOTIFICATIONS'});return;}}await self.clients.openWindow(url.href);})());
 });

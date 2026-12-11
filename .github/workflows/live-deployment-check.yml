@@ -22,9 +22,9 @@ jobs:
             curl -sS -L --max-time 20 -H 'Cache-Control: no-cache' -D "live-check/$file.headers" -o "live-check/$file" -w "$file HTTP %{http_code}\n" "$url?release=$GITHUB_SHA"
             if cmp -s "$file" "live-check/$file"; then echo "$file MATCH"; else echo "$file MISMATCH"; fi
           done
-          cmp index.html live-check/index.html
-          cmp ci-member-sw.js live-check/ci-member-sw.js
-          cmp ci-member.webmanifest live-check/ci-member.webmanifest
+          cmp -s index.html live-check/index.html || { echo 'BLOCKER: public homepage differs from this release'; exit 1; }
+          cmp -s ci-member-sw.js live-check/ci-member-sw.js || { echo 'BLOCKER: public service worker differs or is unavailable'; exit 1; }
+          cmp -s ci-member.webmanifest live-check/ci-member.webmanifest || { echo 'BLOCKER: public manifest differs or is unavailable'; exit 1; }
           echo "PASS: homepage Member and Web Push files are live on the same domain"
       - uses: actions/upload-artifact@v4
         if: always()
