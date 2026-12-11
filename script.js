@@ -11,12 +11,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const slides = document.querySelectorAll(".slide");
 
     const navItems = document.querySelectorAll(
-        ".bottom-navigation button[data-slide]"
+        ".bottom-navigation a, .bottom-navigation button"
     );
 
     function showSlide(targetId) {
 
-        if (!targetId || targetId === "#member") return;
+        if (!targetId) return;
 
         const target = targetId.replace("#", "");
 
@@ -35,7 +35,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
-        if (!found && slides.length > 0) { showSlide(slides[0].id); return; }
+        if (!found && slides.length > 0) {
+            slides[0].classList.add("active");
+            return;
+        }
 
         navItems.forEach((item) => {
 
@@ -116,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================================== */
 
     window.addEventListener("hashchange", () => {
-        if (window.location.hash !== "#member") showSlide(window.location.hash || "#tentang");
+        showSlide(window.location.hash);
     });
 
 
@@ -207,7 +210,25 @@ document.addEventListener("DOMContentLoaded", () => {
        TOMBOL WHATSAPP
     ===================================================== */
 
-    // Preserve original WhatsApp phone numbers and package messages.
+    const whatsappLinks =
+        document.querySelectorAll(
+            'a[href*="wa.me"], a[href*="whatsapp"]'
+        );
+
+    whatsappLinks.forEach((link) => {
+
+        link.addEventListener("click", (event) => {
+
+            event.preventDefault();
+
+            openWhatsApp(
+                "Halo Cireng Indi, saya ingin bertanya mengenai produk dan pemesanan."
+            );
+
+        });
+
+    });
+
 
     /* =====================================================
        INSTAGRAM
@@ -297,7 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!selectedOption) return;
 
             const price =
-                selectedOption.dataset.price || selectedOption.value.match(/Rp\s*[\d.]+/i)?.[0];
+                selectedOption.dataset.price;
 
             if (price) {
                 priceElement.textContent =
@@ -322,7 +343,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("keydown", (event) => {
 
-        if (!document.getElementById("public-site") || document.getElementById("public-site").hidden || event.target.closest("input,select,textarea,button,a,[contenteditable]")) return;
         if (
             event.key !== "ArrowLeft" &&
             event.key !== "ArrowRight"

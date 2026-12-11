@@ -57,7 +57,7 @@ jobs:
           check github-origin-http --resolve cirengindi.com:80:185.199.108.153 "http://cirengindi.com/"
           check public-index-root "https://cirengindi.com/index.html?deployment=$GITHUB_SHA"
           check public-home-revalidate -H "Cache-Control: no-cache" -H "Pragma: no-cache" "https://cirengindi.com/?deployment=$GITHUB_SHA"
-          if cmp -s index.html live-check/public-home.body && grep -q 'id="member-js-bundle"' live-check/public-home.body; then
+          if cmp -s index.html live-check/public-home.body && cmp -s member/index.html live-check/public-member.body; then
             echo "PUBLIC_DEPLOYMENT=PASS"
             exit 0
           fi
