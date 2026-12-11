@@ -51,7 +51,7 @@ async function api(path,{method='GET',body,auth=true}={}){
     return raw(API+path,{method,body,token:session.token});
   }
 }
-async function busy(button,fn){if(pending.size)return;pending.add(button);button.disabled=true;status('');try{await fn();}catch(e){status(e.message||'Terjadi kesalahan.');}finally{pending.delete(button);button.disabled=false;}}
+async function busy(button,fn){if(pending.size)return;pending.add(button);button.disabled=true;status('');try{await fn();}catch(e){status(e.message||'Terjadi kesalahan.');}finally{pending.delete(button);button.disabled=button.id==='order-button'&&(!cart.size||checkoutUncertain);}}
 function bindForm(id,fn){$(id).addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;const b=form.querySelector('button[type=submit],button:not([type])');if(b)busy(b,()=>fn(form,Object.fromEntries(new FormData(form))));});}
 function selectAuth(view){['login','register','forgot'].forEach(id=>$(id).hidden=id!==view);document.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.auth===view)));}
 document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>{status('');selectAuth(b.dataset.auth);});
