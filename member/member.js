@@ -16,8 +16,9 @@ async function raw(url,{method='GET',body,token}={}){
   if(token)headers.Authorization='Bearer '+token;
   if(body!==undefined)headers['Content-Type']='application/json';
   let response;
-  try{response=await fetch(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(25000)});}
-  catch(e){throw Object.assign(new Error('Koneksi gagal. Periksa internet dan coba lagi.'),{network:true});}
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+  try{response=await fetch(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});}
+  catch(e){throw Object.assign(new Error('Koneksi gagal. Periksa internet dan coba lagi.'),{network:true});}finally{clearTimeout(timer);}
   const data=await response.json().catch(()=>null);
   if(!response.ok||!data)throw Object.assign(new Error(response.status===401?'Sesi berakhir. Masuk kembali.':'Permintaan gagal ('+response.status+'). Periksa data atau hubungi Cireng Indi.'),{status:response.status});
   return data;
@@ -47,7 +48,7 @@ async function api(path,{method='GET',body,auth=true}={}){
     return raw(API+path,{method,body,token:session.token});
   }
 }
-async function busy(button,fn){if(pending.has(button))return;pending.add(button);button.disabled=true;status('');try{await fn();}catch(e){status(e.message||'Terjadi kesalahan.');}finally{pending.delete(button);button.disabled=false;}}
+async function busy(button,fn){if(pending.size)return;pending.add(button);button.disabled=true;status('');try{await fn();}catch(e){status(e.message||'Terjadi kesalahan.');}finally{pending.delete(button);button.disabled=false;}}
 function bindForm(id,fn){$(id).addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;const b=form.querySelector('button[type=submit],button:not([type])');if(b)busy(b,()=>fn(form,Object.fromEntries(new FormData(form))));});}
 function selectAuth(view){['login','register','forgot'].forEach(id=>$(id).hidden=id!==view);document.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.auth===view)));}
 document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>{status('');selectAuth(b.dataset.auth);});
@@ -56,7 +57,7 @@ async function authenticate(mode,form,data){
   if(mode==='register'&&data.password!==data.password_confirmation)throw new Error('Konfirmasi password tidak sama.');
   const result=await api('/api/auth/'+mode,{method:'POST',body:data,auth:false});
   form.reset();
-  if(!result.token){selectAuth('login');status('Pendaftaran diterima. Periksa email jika diperlukan, kemudian masuk.');return;}
+  if(!result.token){if(mode==='login')throw new Error('Login belum menghasilkan sesi yang valid.');selectAuth('login');status('Pendaftaran diterima. Periksa email jika diperlukan, kemudian masuk.');return;}
   epoch++;session={token:result.token,refresh_token:result.refresh_token};cart.clear();checkoutUncertain=false;
   try{await loadMe();}catch(e){sessionLost();throw e;}
   $('auth').hidden=true;$('app').hidden=false;
