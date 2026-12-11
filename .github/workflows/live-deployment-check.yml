@@ -1,0 +1,57 @@
+name: Verify live member deployment
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check actual public website and GitHub Pages origin
+        shell: bash
+        run: |
+          set +e
+          echo "Expected commit: $GITHUB_SHA"
+          mkdir -p live-check
+          dig +short cirengindi.com A
+          dig +short cirengindi.com CNAME
+          dig +short cirengindi.com NS
+          echo "Expected member file:"
+          sha256sum member/index.html
+          check() {
+            name="$1"; shift
+            curl -sS --connect-timeout 8 --max-time 20 -L -D "live-check/$name.headers" -o "live-check/$name.body" -w "$name status=%{http_code} url=%{url_effective} remote=%{remote_ip}\n" "$@"
+            grep -iE '^(HTTP/|server:|location:|cf-cache-status:|age:|etag:|last-modified:|x-github-request-id:)' "live-check/$name.headers" || true
+            if [ -s "live-check/$name.body" ]; then
+              sha256sum "live-check/$name.body"
+              grep -oiE '<title>[^<]*|member-nav|Cireng Indi Member|Order &amp; Member' "live-check/$name.body" | head -8
+            fi
+          }
+          check public-home "https://cirengindi.com/?deployment=$GITHUB_SHA"
+          check public-member "https://cirengindi.com/member/?deployment=$GITHUB_SHA"
+          check public-index "https://cirengindi.com/member/index.html?deployment=$GITHUB_SHA"
+          check github-url "https://rizhidayatullah5758-art.github.io/Cirengindi/member/"
+          check github-origin --resolve cirengindi.com:443:185.199.108.153 "https://cirengindi.com/member/"
+          check github-origin-http --resolve cirengindi.com:80:185.199.108.153 "http://cirengindi.com/member/"
+          if cmp -s member/index.html live-check/public-member.body; then
+            echo "PUBLIC_MEMBER_MATCH=YES"
+          else
+            echo "PUBLIC_MEMBER_MATCH=NO"
+          fi
+          if grep -q 'member-nav' live-check/public-home.body && cmp -s member/index.html live-check/public-member.body; then
+            echo "PUBLIC_DEPLOYMENT=PASS"
+            exit 0
+          fi
+          echo "PUBLIC_DEPLOYMENT=NOT_VERIFIED"
+          exit 1
+      - name: Upload public HTTP diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-deployment-diagnostics
+          path: live-check/
+          if-no-files-found: ignore
