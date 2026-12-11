@@ -29,7 +29,7 @@ jobs:
           dig +short cirengindi.com CNAME
           dig +short cirengindi.com NS
           echo "Expected member file:"
-          sha256sum member/index.html
+          sha256sum index.html
           check() {
             name="$1"; shift
             curl -sS --connect-timeout 8 --max-time 20 -L -D "live-check/$name.headers" -o "live-check/$name.body" -w "$name status=%{http_code} url=%{url_effective} remote=%{remote_ip}\n" "$@"
@@ -45,13 +45,10 @@ jobs:
           check public-index "https://cirengindi.com/member/index.html?deployment=$GITHUB_SHA"
           check github-url "https://rizhidayatullah5758-art.github.io/Cirengindi/member/"
           check github-origin --resolve cirengindi.com:443:185.199.108.153 "https://cirengindi.com/member/"
-          check github-origin-http --resolve cirengindi.com:80:185.199.108.153 "http://cirengindi.com/member/"
-          if cmp -s member/index.html live-check/public-member.body; then
-            echo "PUBLIC_MEMBER_MATCH=YES"
-          else
-            echo "PUBLIC_MEMBER_MATCH=NO"
-          fi
-          if grep -q 'member-nav' live-check/public-home.body && cmp -s member/index.html live-check/public-member.body; then
+          check github-origin-http --resolve cirengindi.com:80:185.199.108.153 "http://cirengindi.com/"
+          check public-member-js "https://cirengindi.com/member/member.js?v=integrated1"
+          check public-member-css "https://cirengindi.com/member/member.css?v=integrated1"
+          if grep -q 'id="member-template"' live-check/public-home.body && grep -q 'id="member-root"' live-check/public-home.body && grep -q 'ci_web_checkout' live-check/public-member-js.body && grep -q 'checkout-points' live-check/public-member-css.body; then
             echo "PUBLIC_DEPLOYMENT=PASS"
             exit 0
           fi

@@ -11,12 +11,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const slides = document.querySelectorAll(".slide");
 
     const navItems = document.querySelectorAll(
-        ".bottom-navigation a, .bottom-navigation button"
+        ".bottom-navigation button[data-slide]"
     );
 
     function showSlide(targetId) {
 
-        if (!targetId) return;
+        if (!targetId || targetId === "#member") return;
 
         const target = targetId.replace("#", "");
 
@@ -116,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================================== */
 
     window.addEventListener("hashchange", () => {
-        showSlide(window.location.hash);
+        if (window.location.hash !== "#member") showSlide(window.location.hash || "#tentang");
     });
 
 
@@ -322,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("keydown", (event) => {
 
-        if (event.target.closest("input,select,textarea,button,a,[contenteditable]")) return;
+        if (!document.getElementById("public-site") || document.getElementById("public-site").hidden || event.target.closest("input,select,textarea,button,a,[contenteditable]")) return;
         if (
             event.key !== "ArrowLeft" &&
             event.key !== "ArrowRight"
