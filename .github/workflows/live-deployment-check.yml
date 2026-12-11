@@ -16,6 +16,14 @@ jobs:
         run: |
           set +e
           echo "Expected commit: $GITHUB_SHA"
+          echo "GitHub Pages configuration (read-only):"
+          curl -sS --max-time 15 -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages" | jq '{status,cname,html_url,source,build_type,https_enforced,https_certificate,protected_domain_state,message}' || true
+          echo "WWW DNS:"
+          dig +short www.cirengindi.com CNAME
+          dig +short www.cirengindi.com A
+          echo "TLS certificate at GitHub origin:"
+          timeout 12 openssl s_client -connect 185.199.108.153:443 -servername cirengindi.com </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates || true
+
           mkdir -p live-check
           dig +short cirengindi.com A
           dig +short cirengindi.com CNAME
@@ -33,6 +41,7 @@ jobs:
           }
           check public-home "https://cirengindi.com/?deployment=$GITHUB_SHA"
           check public-member "https://cirengindi.com/member/?deployment=$GITHUB_SHA"
+          check www-member "https://www.cirengindi.com/member/"
           check public-index "https://cirengindi.com/member/index.html?deployment=$GITHUB_SHA"
           check github-url "https://rizhidayatullah5758-art.github.io/Cirengindi/member/"
           check github-origin --resolve cirengindi.com:443:185.199.108.153 "https://cirengindi.com/member/"
