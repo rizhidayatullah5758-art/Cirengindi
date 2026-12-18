@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=['index.html','style.css','script.js','ci-member-sw.js','ci-member.webmanifest','_headers'];
+const root=['index.html','owner.html','style.css','script.js','ci-member-sw.js','ci-member.webmanifest','_headers'];
 const dirs=['assets','ci-assets','privacy','reset-password'];
 function list(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?list(path.join(dir,e.name)):[path.join(dir,e.name)]);}
 const expected=[...root,...dirs.flatMap(list)].sort();
