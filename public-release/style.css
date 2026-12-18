@@ -3008,3 +3008,24 @@ body{
 }
 .ci-save-data .ci-header-food{animation:none!important;will-change:auto;}
 .ci-page-paused .ci-header-food{animation-play-state:paused!important;}
+
+/* High-contrast entry to Member; only the new entry is styled. */
+.brand-header .member-nav{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:48px;min-width:158px;margin-top:12px;padding:10px 19px;
+  background:#ffd52d;color:#801111;border:2px solid #ffeb91;border-radius:13px;
+  font-family:'DM Sans',Arial,sans-serif;font-weight:800;font-size:18px;
+  line-height:1.25;letter-spacing:.1px;text-decoration:none;white-space:nowrap;
+  box-shadow:0 4px 0 #8e0e0e,0 7px 17px rgba(46,0,0,.22);
+  touch-action:manipulation;cursor:pointer;
+}
+.brand-header .member-nav svg{display:block;flex:none}
+.brand-header .member-nav .member-nav-arrow{margin-left:3px}
+.brand-header .member-nav:hover{background:#ffe368;color:#681010}
+.brand-header .member-nav:active{transform:translateY(2px);box-shadow:0 2px 0 #8e0e0e}
+.brand-header .member-nav:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(max-width:699px){
+ .brand-header .member-nav{min-width:132px;min-height:44px;padding:9px 13px;font-size:16px;margin-top:9px;gap:8px}
+ .brand-header .member-nav svg{width:20px;height:20px}
+ .brand-header .member-nav .member-nav-arrow{width:16px;height:16px}
+}
