@@ -1,0 +1,10 @@
+/
+  Cache-Control: no-cache
+/ci-member-sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+/ci-member.webmanifest
+  Cache-Control: no-cache
+/reset-password/*
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer

@@ -17,3 +17,6 @@ The obsolete member directory has been removed from the active GitHub tree. Prio
 
 ## Actual Worker deployment
 The original live public website is sourced from starpointgarageindonesia-wq/cirengindi docs (HTML, original CSS, public script and icons), preserving its design and content. Only the Member entry, shadow-root app, push manifest, and member-route guard are added. Current source is rizhidayatullah5758-art/Cirengindi, main. wrangler.jsonc targets the existing Worker cirengindi, not a new domain. .assetsignore allows only public release files; admin and API DNS are untouched. Old GitHub Pages diagnostic is replaced with checks of actual HTTPS Worker content. Deployment requires the existing Cloudflare build integration to point at this repo.
+
+## Public-only release package
+The existing Cloudflare Worker `cirengindi` now deploys `public-release/`, a checked-in exact copy of the required public files. No repository internals or SQL are in the Worker asset directory. After edits to website sources, run `node scripts/verify-public-release.cjs --write` and commit both sources and public-release. CI verifies exact file equality. Worker deployment command remains `npx wrangler deploy`; root directory `/`, production branch `main`, optional build command empty. No DNS or new Worker is required.
