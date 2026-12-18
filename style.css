@@ -3009,57 +3009,42 @@ body{
 .ci-save-data .ci-header-food{animation:none!important;will-change:auto;}
 .ci-page-paused .ci-header-food{animation-play-state:paused!important;}
 
-/* High-contrast entry to Member; only the new entry is styled. */
-.brand-header .member-nav{
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  min-height:48px;min-width:158px;margin-top:12px;padding:10px 19px;
-  background:#ffd52d;color:#801111;border:2px solid #ffeb91;border-radius:13px;
-  font-family:'DM Sans',Arial,sans-serif;font-weight:800;font-size:18px;
-  line-height:1.25;letter-spacing:.1px;text-decoration:none;white-space:nowrap;
-  box-shadow:0 4px 0 #8e0e0e,0 7px 17px rgba(46,0,0,.22);
-  touch-action:manipulation;cursor:pointer;
-}
-.brand-header .member-nav svg{display:block;flex:none}
-.brand-header .member-nav .member-nav-arrow{margin-left:3px}
-.brand-header .member-nav:hover{background:#ffe368;color:#681010}
-.brand-header .member-nav:active{transform:translateY(2px);box-shadow:0 2px 0 #8e0e0e}
-.brand-header .member-nav:focus-visible{outline:3px solid #fff;outline-offset:4px}
-@media(max-width:699px){
- .brand-header .member-nav{min-width:132px;min-height:44px;padding:9px 13px;font-size:16px;margin-top:9px;gap:8px}
- .brand-header .member-nav svg{width:20px;height:20px}
- .brand-header .member-nav .member-nav-arrow{width:16px;height:16px}
-}
-
-/* Keep the Member entry at the right edge without covering the brand or food showcase. */
+/* Compact, balanced brand bar. Member is the only header action.
+   Promotional imagery stays in the catalogue; no second row is forced. */
 #public-site .brand-header{
- display:grid;
- grid-template-columns:auto minmax(0,1fr) auto;
- grid-template-areas:"logo brand member";
- align-items:center;
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center;gap:clamp(12px,2.1vw,28px);
+ padding:20px clamp(20px,4vw,44px);
+ min-height:0;
 }
-#public-site .brand-header>.brand-logo{grid-area:logo}
-#public-site .brand-header>.brand-text{grid-area:brand;min-width:0}
-#public-site .brand-header>.ci-header-feature{grid-area:feature}
-#public-site .brand-header>.member-nav{grid-area:member;justify-self:end;align-self:center;margin:0;position:relative;z-index:2}
-@media(min-width:1200px){
- #public-site .brand-header{
-  grid-template-columns:auto auto minmax(0,1fr) auto;
-  grid-template-areas:"logo brand feature member";
- }
- #public-site .ci-header-feature{margin-right:22px}
+#public-site .brand-header>.brand-text{min-width:0}
+#public-site .brand-header>.member-nav{
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;
+ min-height:48px;min-width:158px;padding:10px 18px;
+ justify-self:end;align-self:center;margin:0;
+ background:#ffd52d;color:#801111;border:2px solid #ffeb91;border-radius:13px;
+ font-family:'DM Sans',Arial,sans-serif;font-weight:800;font-size:18px;
+ line-height:1.25;letter-spacing:.1px;text-decoration:none;white-space:nowrap;
+ box-shadow:0 3px 0 #8e0e0e,0 5px 12px rgba(46,0,0,.18);
+ touch-action:manipulation;cursor:pointer;
 }
-@media(min-width:700px) and (max-width:1199px){
- #public-site .brand-header{
-  grid-template-columns:auto minmax(0,1fr) auto;
-  grid-template-areas:"logo brand member" "logo brand feature";
-  row-gap:12px;
- }
- #public-site .brand-header>.ci-header-feature{justify-self:end;margin-left:0;margin-right:22px}
+#public-site .member-nav svg{display:block;flex:none}
+#public-site .member-nav:hover{background:#ffe368;color:#681010}
+#public-site .member-nav:active{transform:translateY(1px)}
+#public-site .member-nav:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:699px){
+ #public-site .brand-header{padding:16px;gap:10px}
+ #public-site .brand-header>.brand-logo{width:64px;height:64px}
+ #public-site .brand-header>.brand-text h1{font-size:clamp(20px,5.5vw,29px);margin-bottom:4px}
+ #public-site .brand-header>.brand-text p{font-size:12px;line-height:1.35}
+ #public-site .brand-header>.member-nav{min-width:108px;min-height:44px;padding:9px 11px;font-size:15px;gap:6px}
+ #public-site .member-nav svg{width:19px;height:19px}
+ #public-site .member-nav .member-nav-arrow{display:none}
 }
-@media(max-width:480px){
- #public-site .brand-header{
-  grid-template-columns:auto minmax(0,1fr);
-  grid-template-areas:"logo brand" "member member";
-  row-gap:10px;
- }
+@media(max-width:399px){
+ #public-site .brand-header{padding:14px 12px;gap:8px}
+ #public-site .brand-header>.brand-logo{width:46px;height:46px;padding:2px}
+ #public-site .brand-header>.member-nav{min-width:99px;padding:8px 9px;font-size:14px}
+ #public-site .brand-header>.brand-text h1{font-size:20px}
+ #public-site .brand-header>.brand-text p{font-size:11px}
 }
