@@ -3049,7 +3049,7 @@ body{
  #public-site .brand-header>.brand-text p{font-size:11px}
 }
 
-/* Balanced editorial food accent: never forces a second header row. */
+/* Product previews show the complete original photo, with no crop or overlap. */
 #public-site .brand-header>.ci-brand-accent{display:none}
 @media(min-width:740px){
  #public-site .brand-header{
@@ -3061,14 +3061,18 @@ body{
   min-width:0;padding-right:clamp(12px,1.8vw,24px);
   border-right:1px solid rgba(255,235,184,.25);
  }
- #public-site .ci-brand-accent-photos{display:flex;align-items:center;flex:none;padding:3px 0}
- #public-site .ci-brand-accent-photos img{
-  display:block;width:56px;height:56px;object-fit:cover;
-  border-radius:50%;border:2px solid #fff0c8;
-  background:#fff0ce;box-shadow:0 4px 9px rgba(75,0,0,.22);
+ #public-site .ci-brand-accent-photos{display:flex;align-items:center;gap:7px;flex:none;padding:3px 0}
+ #public-site .ci-brand-photo-frame{
+  display:grid;place-items:center;flex:none;width:60px;height:76px;padding:4px;
+  border:1px solid #ffe3a3;border-radius:9px;background:#fff9ee;
+  box-shadow:0 3px 8px rgba(75,0,0,.18);
  }
- #public-site .ci-brand-accent-photos img+img{margin-left:-13px}
- #public-site .ci-brand-accent-photos img:nth-child(3){display:none}
+ #public-site .ci-brand-photo-frame img{
+  display:block;width:100%;height:100%;min-height:0;
+  object-fit:contain;object-position:center;border:0;border-radius:0;
+  margin:0;clip-path:none;box-shadow:none;
+ }
+ #public-site .ci-brand-photo-frame:nth-child(3){display:none}
  #public-site .ci-brand-accent-copy{display:none}
 }
 @media(min-width:960px){
@@ -3077,7 +3081,7 @@ body{
  #public-site .ci-brand-accent-copy strong{font-family:'Playfair Display',Georgia,serif;font-size:17px;line-height:1.25;color:#fff5e3}
 }
 @media(min-width:1200px){
- #public-site .ci-brand-accent-photos img{width:64px;height:64px}
- #public-site .ci-brand-accent-photos img:nth-child(3){display:block}
+ #public-site .ci-brand-photo-frame{width:70px;height:82px}
+ #public-site .ci-brand-photo-frame:nth-child(3){display:grid}
  #public-site .ci-brand-accent-copy strong{font-size:20px}
 }
