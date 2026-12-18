@@ -20,3 +20,6 @@ The original live public website is sourced from starpointgarageindonesia-wq/cir
 
 ## Public-only release package
 The existing Cloudflare Worker `cirengindi` now deploys `public-release/`, a checked-in exact copy of the required public files. No repository internals or SQL are in the Worker asset directory. After edits to website sources, run `node scripts/verify-public-release.cjs --write` and commit both sources and public-release. CI verifies exact file equality. Worker deployment command remains `npx wrangler deploy`; root directory `/`, production branch `main`, optional build command empty. No DNS or new Worker is required.
+
+## Full Member visual overhaul
+The public site, launcher position, data, and business logic remain unchanged. The full-screen Member uses responsive card grids and a static bottom row. 26 catalogue photos were inspected; 21 precisely defined crops use existing real source pixels while excluding blurred outer margins. Incorrect or unverifiable product image associations have been removed and use a labeled brand placeholder until correct photos are available. Crop wrappers preserve real pixel proportions. Tests check shadow-root overflow, bottom nav overlap, image decoding and crop geometry on Member screens, and capture address, history and profile views.

@@ -956,7 +956,120 @@ footer{padding:18px 0 6px;text-align:center;font-size:12px}
  .bottom-tabs{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}
 }
 @container (max-width:340px){.reward-grid{grid-template-columns:1fr}.back-link .close-label{display:none}.product-card{grid-template-columns:1fr}.points-home .text-button svg{display:none}}
-</style><header class="top"><a href="#tentang" data-close-member class="brand"><img src="ci-assets/logo_cireng_indi.png" alt=""><span>Cireng Indi<small>Tanah Grogot, Paser</small></span></a><button class="back-link" type="button" data-close-member aria-label="Kembali ke website"><span class="close-label">Kembali</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+
+/* Member visual system. All rules live inside its isolated shadow root. */
+:host{--cream:#f9f3e8;--brown:#a0191c;--dark:#741115;--ink:#31231e;--line:#e8d9ca;--muted:#776860;--gold:#ffe6a0;background:var(--cream);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.top{background:linear-gradient(115deg,#941215,#bb2021);border-bottom:0;color:white;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.top .brand{color:#fff;font-weight:800}.top .brand small{color:#ffe1bb}
+.top .brand img{background:#fff4dc;border-radius:50%;padding:2px}
+.back-link{background:#ffe080;color:#751214;border:1px solid #fff0c0;font-weight:750}
+main{max-width:1120px;padding:20px 22px 24px}
+.view{min-width:0}.view>h1,.view>.section-heading h1{color:var(--dark);font-size:clamp(23px,3vw,30px);letter-spacing:-.02em}
+.view h2{color:var(--dark);font-size:19px;letter-spacing:-.015em}
+.panel,.entry,.best-card,.package,.product-card,.banner{border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 8px rgba(79,34,14,.045)}
+.panel{padding:18px;margin:12px 0}
+.primary,.variant-row button,.cart-bar{background:#a0191c;border-color:#a0191c;color:white}
+button.primary{min-height:46px}button:disabled{opacity:.55}
+input,select,textarea{border-color:#dfcfc1;border-radius:11px;min-height:46px;padding:11px 12px}
+input:focus,select:focus,textarea:focus{border-color:#b27b35}
+.auth-panel{max-width:470px;padding:24px;margin:12px auto;border-radius:22px}
+.auth-heading img{width:82px;height:82px;background:#fff4df;border-radius:50%;padding:3px;margin-bottom:10px}
+.auth-heading h1{color:var(--dark);font-size:28px}
+.auth-heading p{font-size:14px;line-height:1.55}
+.tabs,.fulfillment-tabs{background:#f3e6d7;border:1px solid #ecddcc}
+.tabs button,.fulfillment-tabs button{min-height:44px;font-size:13px}
+.welcome{padding:20px;margin:0 0 20px;gap:14px;background:#fff}
+.welcome-copy{min-width:0;flex:1}
+.welcome-copy h1{font-size:clamp(22px,3vw,30px);margin:5px 0}
+.welcome-copy p{color:var(--muted);font-size:13px;margin:0}
+.welcome .section-heading>button{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fffaf2}
+.points-home{padding:16px;gap:12px;background:linear-gradient(120deg,#fff2c7,#ffdfa0);border-radius:14px}
+.points-home strong{font-size:30px;font-variant-numeric:tabular-nums}.point-icon{color:#98191a;background:#fff8e6}
+.points-home .text-button{white-space:nowrap}
+.promo-heading{margin:0 0 10px}.promo-heading small{font-size:12px}
+.banners{gap:12px;margin-bottom:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.banner{background:#fff;overflow:hidden}
+.banner img{display:block;width:100%;height:auto;aspect-ratio:60/31;object-fit:contain;background:#fff7ea}
+.banner span{padding:12px;display:grid;gap:4px}.banner span strong{font-size:15px}.banner span small{color:#a0191c;font-weight:700}
+.best-grid,.reward-grid{gap:12px}
+.best-card,.reward-grid .entry{display:flex;flex-direction:column;gap:8px;padding:10px}
+.product-media{min-width:0;width:100%;aspect-ratio:1;display:grid;place-items:center;background:#f3e9dc;overflow:hidden;border-radius:10px}
+.photo-crop{position:relative;overflow:hidden;max-width:100%;max-height:100%;flex:none}
+.product-media .photo-crop .product-photo,.product-card .product-media .photo-crop .product-photo{position:absolute;display:block;max-width:none;max-height:none;min-height:0;object-fit:fill;aspect-ratio:auto;border-radius:0;background:transparent}
+.product-media.photo-unavailable{padding:10px;align-content:center;gap:6px;text-align:center}
+.product-media.photo-unavailable img{width:clamp(34px,9cqw,60px);height:auto;object-fit:contain}
+.product-media.photo-unavailable small{font-size:11px;line-height:1.2;max-width:100%}
+.best-card .product-name{font-size:15px;color:var(--ink);line-height:1.4}
+.best-card .product-price{font-weight:750;color:var(--dark)}
+.best-card button,.reward-grid .entry button{margin-top:auto;min-height:44px;background:#fff6e8;color:var(--dark);border-color:#e8d2b3}
+.packages{gap:12px}.package{padding:10px;overflow:hidden}.package img{aspect-ratio:60/31;object-fit:contain;background:#fff8ed}
+.package strong{color:var(--dark)}.package small{font-size:12px;line-height:1.5}
+.catalog-layout{gap:14px}.category-list{gap:6px;top:0}
+.category-list button{background:#fffaf3;font-size:13px;min-height:44px;border-color:var(--line)}
+.category-list button[aria-current=true]{background:#a0191c;color:white}
+#products{gap:12px}.category-title{font-size:15px;color:var(--dark);margin:5px 0 0}
+.product-card{grid-template-columns:116px minmax(0,1fr);align-items:start;padding:12px;gap:12px}
+.product-detail h3{font-size:16px}.product-detail p{line-height:1.4;font-size:13px}
+.variant-row{border-top:1px solid #f0e6db;padding-top:9px;margin-top:9px}
+.variant-row strong{font-size:14px;line-height:1.45}.stock-available{color:#416647}.stock-empty{color:#9e2528}
+.cart-bar{display:flex;min-height:54px;position:static;margin:0 0 14px;border-radius:12px}
+.cart-bar small{font-size:16px}
+#cart,#history,#addresses-view{max-width:760px;margin:0 auto}
+#items .entry{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#items .entry>strong,#items .entry>p{grid-column:1/-1}
+#items .entry button{width:100%;font-size:12px;padding:7px 3px}
+.checkout-points{background:#fff3d5;border-color:#edcf93}
+.notice{background:#f8efe4;color:#675248;border:1px solid #ecddcc}
+.points-panel{background:linear-gradient(115deg,#fff0c6,#ffdfa0);border:1px solid #ecd098;border-radius:18px}
+.points-panel>strong{font-size:40px;color:var(--dark);font-variant-numeric:tabular-nums}
+.reward-grid .entry h3{font-size:15px;line-height:1.35}.reward-grid .entry p{font-size:13px;color:var(--muted)}
+.point-row{gap:12px;align-items:flex-start}.point-row>div,.point-row>span{min-width:0}
+.profile-card{background:#fff;border-radius:18px;padding:20px}
+.profile-avatar{background:#ffe8ad;color:var(--dark);border:1px solid #efd298}
+.profile-menu{padding:0;overflow:hidden}.profile-menu>button,.profile-menu>a,.profile-menu>details{min-height:54px;font-size:14px}
+.profile-menu>.danger{color:#a0191c}
+#status{box-shadow:none;margin:0 0 12px;border-color:#ebc879;line-height:1.45}
+.bottom-tabs{position:static;background:#fffdf8;padding:7px max(9px,calc((100% - 1080px)/2)) calc(7px + env(safe-area-inset-bottom,0px));gap:6px}
+.bottom-tabs button{border-radius:12px;min-height:52px;font-weight:700}
+.bottom-tabs button[aria-current=true]{background:#a0191c;color:white}
+@container (min-width:740px){
+ .banners{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .best-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .reward-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .product-card{grid-template-columns:148px minmax(0,1fr)}
+}
+@container (min-width:980px){.best-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (max-width:600px){
+ main{padding:14px 12px 18px}
+ .panel{padding:14px}.auth-panel{padding:18px}
+ .welcome{padding:14px;gap:12px}
+ .welcome-copy p{font-size:12px}
+ .welcome .section-heading>button{padding:8px;font-size:12px}
+ .points-home{padding:12px;gap:8px}.points-home strong{font-size:24px}
+ .points-home .text-button{font-size:12px;white-space:normal}
+ .promo-heading{gap:3px}.promo-heading small{display:none}
+ .banners,.best-grid,.reward-grid,.packages{gap:9px}
+ .banner span{padding:9px}.banner span strong{font-size:14px}
+ .product-card{grid-template-columns:94px minmax(0,1fr);gap:10px;padding:10px}
+ .variant-row strong{font-size:13px}.product-detail h3{font-size:15px}
+ .profile-menu{padding:0}
+ .bottom-tabs button{min-height:48px;font-size:11px;gap:3px}
+ .bottom-tabs button svg{width:21px;height:21px}
+}
+@container(max-width:350px){
+ .product-card{grid-template-columns:1fr}
+ .product-card .product-media{max-width:180px}
+ .welcome .section-heading{align-items:flex-start}
+ .welcome-copy{flex-basis:100%}
+ .points-home{grid-template-columns:36px minmax(0,1fr)}
+ .points-home .point-icon{width:36px;height:36px}
+ .points-home>.text-button{grid-column:1/-1;justify-content:flex-end}
+ .reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .best-card,.reward-grid .entry{padding:8px}
+ .reward-grid .entry button{font-size:12px}
+ .back-link .close-label{display:none}
+}
+</style><header class="top"><a href="#tentang" data-close-member class="brand"><img src="ci-assets/logo_cireng_indi.png" alt=""><span>Cireng Indi<small>Tanah Grogot, Paser</small></span></a><button class="back-link" type="button" data-close-member aria-label="Kembali ke website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span class="close-label">Website utama</span></button></header>
 <main>
 <p id="status" role="status" aria-live="polite" tabindex="-1" hidden></p>
 <section id="auth" class="panel auth-panel"><div class="auth-heading"><img src="ci-assets/logo_cireng_indi.png" alt="Cireng Indi"><span class="eyebrow">CIRENG INDI MEMBER</span><h1>Hai, Sahabat Indi!</h1><p>Pesan camilan favorit dan kumpulkan Cireng Points langsung dari website.</p></div><div class="tabs" aria-label="Akun"><button type="button" data-auth="login">Masuk</button><button type="button" data-auth="register">Daftar</button><button type="button" data-auth="forgot">Lupa password</button></div>
@@ -965,12 +1078,12 @@ footer{padding:18px 0 6px;text-align:center;font-size:12px}
 <form id="forgot" hidden><label>Email terdaftar<input name="email" type="email" required autocomplete="email"></label><button class="primary">Kirim tautan pemulihan</button></form></section>
 <section id="app" hidden>
 <section id="home" class="view" hidden>
-<div class="panel welcome"><div class="section-heading"><h1 id="greeting">Hai, Member!</h1><button type="button" data-view="notifications" class="text-button" aria-label="Buka notifikasi">Notifikasi <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button></div><div class="points-home"><div class="point-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg></div><div><small>Cireng Points</small><strong id="points">—</strong></div><button type="button" data-view="rewards" class="text-button">Selengkapnya <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div><button class="primary" data-view="catalog" type="button">Pesan sekarang</button></div>
-<div class="banners" aria-label="Paket dan promo">
+<div class="panel welcome"><div class="section-heading"><div class="welcome-copy"><span class="eyebrow">CIRENG INDI MEMBER</span><h1 id="greeting">Hai, Member!</h1><p>Pesan favoritmu dan nikmati keuntungan member.</p></div><button type="button" data-view="notifications" class="text-button" aria-label="Buka notifikasi">Notifikasi <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button></div><div class="points-home"><div class="point-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg></div><div><small>Cireng Points</small><strong id="points">—</strong></div><button type="button" data-view="rewards" class="text-button">Selengkapnya <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div><button class="primary" data-view="catalog" type="button">Pesan sekarang</button></div>
+<div class="section-heading promo-heading"><h2>Paket &amp; promo</h2><small>Pilihan untuk setiap kebutuhan</small></div><div class="banners" aria-label="Paket dan promo">
 <a class="banner" href="https://wa.me/6282254710903?text=Halo%20Cireng%20Indi%2C%20saya%20ingin%20informasi%20Paket%20Cafe." target="_blank" rel="noopener noreferrer"><img src="ci-assets/banner_cafe.webp" alt="Paket Cafe"><span><strong>Paket Cafe</strong><small>Cek informasi ›</small></span></a><a class="banner" href="https://wa.me/6282254710903?text=Halo%20Cireng%20Indi%2C%20saya%20ingin%20informasi%20Paket%20Reseller." target="_blank" rel="noopener noreferrer"><img src="ci-assets/banner_reseller.webp" alt="Paket Reseller"><span><strong>Paket Reseller</strong><small>Cek informasi ›</small></span></a><a class="banner" href="https://wa.me/6282254710903?text=Halo%20Cireng%20Indi%2C%20saya%20ingin%20informasi%20Paket%20Churros." target="_blank" rel="noopener noreferrer"><img src="ci-assets/banner_churros.webp" alt="Paket Churros"><span><strong>Paket Churros</strong><small>Cek informasi ›</small></span></a><a class="banner" href="https://wa.me/6282254710903?text=Halo%20Cireng%20Indi%2C%20saya%20ingin%20informasi%20Bonus%20Puding." target="_blank" rel="noopener noreferrer"><img src="ci-assets/banner_puding.webp" alt="Bonus Puding"><span><strong>Bonus Puding</strong><small>Cek informasi ›</small></span></a>
 </div>
 <div class="section-heading"><h2>Rekomendasi Best Seller</h2><button data-view="catalog" type="button" class="text-button">Lihat semua</button></div><div id="best-sellers" class="best-grid"></div>
-<h2 class="section-heading">Paket Usaha</h2><div class="packages"><a href="https://wa.me/6282254710903?text=Halo%20Cireng%20Indi%2C%20saya%20ingin%20informasi%20Paket%20Reseller." class="package" target="_blank" rel="noopener noreferrer"><img src="ci-assets/banner_reseller.webp" alt=""><div><strong>Paket Reseller</strong><small>5 kg Rp225.000 · 10 kg Rp425.000</small><span>Hubungi kami <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></a><a href="https://wa.me/6282254710903?text=Halo%20Cireng%20Indi%2C%20saya%20ingin%20informasi%20Coffee%20Shop." class="package" target="_blank" rel="noopener noreferrer"><img src="ci-assets/banner_cafe.webp" alt=""><div><strong>Coffee Shop</strong><small>50 pax Rp500.000 · 100 pax Rp950.000</small><span>Hubungi kami <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></a></div></section>
+<div class="section-heading"><h2>Paket Usaha</h2></div><div class="packages"><a href="https://wa.me/6282254710903?text=Halo%20Cireng%20Indi%2C%20saya%20ingin%20informasi%20Paket%20Reseller." class="package" target="_blank" rel="noopener noreferrer"><img src="ci-assets/banner_reseller.webp" alt=""><div><strong>Paket Reseller</strong><small>5 kg Rp225.000 · 10 kg Rp425.000</small><span>Hubungi kami <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></a><a href="https://wa.me/6282254710903?text=Halo%20Cireng%20Indi%2C%20saya%20ingin%20informasi%20Coffee%20Shop." class="package" target="_blank" rel="noopener noreferrer"><img src="ci-assets/banner_cafe.webp" alt=""><div><strong>Coffee Shop</strong><small>50 pax Rp500.000 · 100 pax Rp950.000</small><span>Hubungi kami <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div></a></div></section>
 
 <section id="catalog" class="view" hidden><div class="section-heading"><h1>Daftar Menu</h1><button type="button" data-view="history" class="text-button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7"/><path d="M12 7v5l3 2"/></svg> Riwayat Pesanan</button></div><div class="panel order-tools"><div class="fulfillment-tabs"><button type="button" data-mode="pickup" aria-pressed="true">Pickup</button><button type="button" data-mode="delivery" aria-pressed="false">Delivery</button></div><label>Cari produk<input id="search" type="search" placeholder="Cireng, nugget, jamu…"></label></div><button type="button" data-view="cart" class="cart-bar"><span>Keranjang (<span id="count">0</span>)<small id="cart-estimate">Rp0</small></span><span>Lihat keranjang <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button><div class="catalog-layout"><div id="category-list" class="category-list" aria-label="Kategori"></div><div id="products"></div></div></section>
 <section id="cart" class="panel view" hidden><div class="section-heading"><h1>Keranjang</h1><button type="button" data-view="catalog" class="text-button">Kembali ke Order</button></div><div id="items"></div><p class="cart-total"><strong>Total produk</strong><strong id="total">Rp0</strong></p><form id="checkout"><label>Pengambilan<select name="fulfillment" id="fulfillment"><option value="pickup">Pickup</option><option value="delivery">Delivery</option></select></label><label id="address-label" hidden>Alamat pengiriman<select name="address_id" id="address-select"></select></label><p id="address-hint" hidden>Tambahkan alamat melalui Profil terlebih dahulu.</p><button type="button" id="add-address-link" data-view="addresses-view" hidden>Tambah alamat di Profil</button><label>Jadwal (opsional, WITA)<input name="scheduled_at" type="datetime-local" id="schedule"></label><label>Catatan<textarea name="notes" maxlength="500"></textarea></label><div class="checkout-points"><label class="check"><input type="checkbox" id="use-points"> Gunakan Cireng Points (Rp500/poin)</label><p id="checkout-balance">Memuat saldo poin…</p><div class="point-row"><span>Estimasi potongan</span><strong id="discount-estimate">Rp0</strong></div><div class="point-row"><strong>Estimasi total COD</strong><strong id="net-estimate">Rp0</strong></div></div><div class="notice">Pembayaran COD. Ongkir dibayar terpisah kepada kurir. Harga akhir dan stok divalidasi server.</div><button class="primary" id="order-button">Buat pesanan COD</button></form></section>
@@ -993,9 +1106,20 @@ const $=id=>memberRoot.getElementById(id);
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 let session=null, me=null, categories=[], addresses=[], cart=new Map(), epoch=0, checkoutUncertain=false;
 let pending=new Set(), categoryFilter='', checkoutDraft=null;
-const productPhotos={"cireng":"product_cireng.webp","cireng isi":"product_cireng_isi.webp","cilok":"product_cilok.webp","sempol ayam":"product_sempol.webp","tahu bakso":"product_tahu_bakso.webp","pempek ikan tenggiri":"product_pempek.webp","chicken katsu":"product_chicken_katsu.webp","nugget ayam":"product_nugget.webp","bola ayam keju":"product_bola_keju.webp","bitterballen":"product_bitterballen.webp","bakso ayam":"product_bakso_ayam.webp","ebi furai":"product_ebi.webp","baceman frozen":"product_baceman.webp","ayam ungkep":"product_ayam_ungkep.webp","dimsum crispy":"product_dimsum.webp","rollade ayam":"product_rollade.webp","kebab pisang":"product_kebab.webp","kebab daging":"product_kebab.webp","corndog":"product_corndog.webp","churros":"product_churros.webp","kentang goreng frozen":"product_kentang.webp","frozen mix platter":"product_mix.webp","jamu manjakani":"product_jamu_manis.webp","jamu komplit":"product_jamu.webp","jamu kunyit asam":"product_jamu.webp","jahe latte":"product_jahe.webp","jahe original":"product_jahe.webp","sari kacang hijau":"product_jamu.webp","puding mix":"product_puding.webp","salad jelly":"product_puding.webp","rengginang":"product_rengginang.webp"};
+const productPhotos={"cireng":"product_cireng.webp","cireng isi":"product_cireng_isi.webp","cilok":"product_cilok.webp","sempol ayam":"product_sempol.webp","tahu bakso":"product_tahu_bakso.webp","chicken katsu":"product_chicken_katsu.webp","nugget ayam":"product_nugget.webp","bola ayam keju":"product_bola_keju.webp","bakso ayam":"product_bakso_ayam.webp","ebi furai":"product_ebi.webp","baceman frozen":"product_baceman.webp","ayam ungkep":"product_ayam_ungkep.webp","dimsum crispy":"product_dimsum.webp","rollade ayam":"product_rollade.webp","kebab pisang":"product_kebab.webp","kebab daging":"product_kebab.webp","kentang goreng frozen":"product_kentang.webp","frozen mix platter":"product_mix.webp","jamu komplit":"product_jamu.webp","jamu kunyit asam":"product_jahe.webp","jahe latte":"product_jamu_manis.webp","puding mix":"product_puding.webp"};
+const photoCrops={"ayam_ungkep":[199,207,337,467],"baceman":[44,140,631,439],"bakso_ayam":[215,188,290,445],"bola_keju":[44,122,631,475],"chicken_katsu":[215,215,290,300],"cilok":[183,185,353,371],"cireng":[215,190,290,451],"cireng_isi":[215,330,290,308],"dimsum":[102,44,516,631],"ebi":[44,128,631,470],"kebab":[133,44,453,631],"kentang":[119,44,481,631],"mix":[215,44,290,631],"nugget":[124,44,472,631],"puding":[183,44,354,631],"rollade":[136,44,448,630],"sempol":[215,190,290,457],"tahu_bakso":[215,145,290,393],"jamu":[123,44,473,631],"jamu_manis":[98,44,524,631],"jahe":[123,44,473,631]};
 function photoFor(name){const key=String(name||'').trim().toLowerCase();return productPhotos[key]||productPhotos[key.replace(/ original$/,'')]||null;}
-function photoNode(name){const file=photoFor(name);if(!file)return null;const img=el('img');img.src='ci-assets/'+file;img.alt=String(name);img.loading='lazy';img.className='product-photo';return img;}
+function photoNode(name){
+ const file=photoFor(name),frame=el('div',null,'product-media');
+ const fallback=()=>{frame.replaceChildren();frame.classList.add('photo-unavailable');const logo=el('img');logo.src='ci-assets/logo_cireng_indi.png';logo.alt='';logo.width=64;logo.height=64;frame.append(logo,el('small','Foto belum tersedia'));};
+ const region=file&&photoCrops[file.replace(/^product_/,'').replace(/\.webp$/,'')];if(!region){fallback();return frame;}
+ const [x,y,w,h]=region,clip=el('div',null,'photo-crop'),img=el('img');
+ clip.style.width=Math.min(100,w/h*100)+'%';clip.style.aspectRatio=w+'/'+h;
+ img.src='ci-assets/'+file;img.alt=String(name);img.decoding='async';img.className='product-photo';
+ img.style.width=720/w*100+'%';img.style.height=720/h*100+'%';img.style.left=-x/w*100+'%';img.style.top=-y/h*100+'%';
+ clip.dataset.crop=region.join(',');img.addEventListener('error',fallback,{once:true});
+ clip.append(img);frame.append(clip);return frame;
+}
 function status(message){$('status').textContent=message||'';$('status').hidden=!message;}
 function el(tag,txt,cls){const node=document.createElement(tag);if(txt!=null)node.textContent=String(txt);if(cls)node.className=cls;return node;}
 function action(label,fn){const b=el('button',label);b.type='button';b.addEventListener('click',()=>busy(b,fn));return b;}
@@ -1075,9 +1199,9 @@ function renderCategories(){
  for(const name of ['',...categories.map(c=>c.name)]){const b=el('button',name||'Semua');b.type='button';b.setAttribute('aria-current',String(name===categoryFilter));b.onclick=()=>{categoryFilter=name;renderCategories();renderCatalog();};node.append(b);}
 }
 function addVariant(p,v){if(checkoutDraft)throw new Error('Selesaikan pemeriksaan pesanan sebelumnya di keranjang.');const id=Number(v.id);if(!Number.isSafeInteger(id)||id<=0)throw new Error('Varian tidak tersedia.');const quantity=(cart.get(id)?.quantity||0)+1;if(quantity>Math.min(100,Number(v.stock)))throw new Error('Jumlah melebihi stok.');cart.set(id,{id,name:p.name+' — '+v.name,price:Number(v.price),quantity,stock:Number(v.stock)});renderCart();status('Produk ditambahkan ke keranjang.');}
-function productCard(p){const card=el('article',null,'product-card');const img=photoNode(p.name);if(img)card.append(img);else card.classList.add('no-photo');const details=el('div',null,'product-detail');details.append(el('h3',p.name),el('p',p.description||''));for(const v of p.variants||[]){const line=el('div',null,'variant-row');const info=el('div');info.append(el('strong',v.name+' · '+money(v.price)),el('small','Stok '+v.stock));const b=action('+',()=>addVariant(p,v));b.setAttribute('aria-label','Tambah '+p.name+' '+v.name);b.disabled=!(Number(v.stock)>0&&Number(v.id)>0);line.append(info,b);details.append(line);}card.append(details);return card;}
+function productCard(p){const card=el('article',null,'product-card');const img=photoNode(p.name);if(img)card.append(img);else card.classList.add('no-photo');const details=el('div',null,'product-detail');details.append(el('h3',p.name),el('p',p.description||''));for(const v of p.variants||[]){const line=el('div',null,'variant-row');const info=el('div');info.append(el('strong',v.name+' · '+money(v.price)),el('small',Number(v.stock)>0?'Stok '+v.stock:'Stok habis',Number(v.stock)>0?'stock-available':'stock-empty'));const b=action('+',()=>addVariant(p,v));b.setAttribute('aria-label','Tambah '+p.name+' '+v.name);b.disabled=!(Number(v.stock)>0&&Number(v.id)>0);line.append(info,b);details.append(line);}card.append(details);return card;}
 function renderCatalog(){const node=$('products');node.replaceChildren();const query=$('search').value.trim().toLowerCase();let count=0;for(const cat of categories){if(categoryFilter&&cat.name!==categoryFilter)continue;let rows=[];for(const p of cat.products||[]){if(query&&!String(p.name).toLowerCase().includes(query))continue;rows.push(productCard(p));count++;}if(rows.length)node.append(el('h3',cat.name,'category-title'),...rows);}if(!count)empty(node,'Produk tidak ditemukan.');}
-function renderBest(){const node=$('best-sellers');node.replaceChildren();const products=categories.flatMap(c=>c.products||[]).filter(p=>p.best_seller).slice(0,6);for(const p of products){const card=el('article',null,'best-card');const img=photoNode(p.name);if(img)card.append(img);card.append(el('strong',p.name));const prices=(p.variants||[]).map(v=>Number(v.price)).filter(Number.isFinite);if(prices.length)card.append(el('small','Mulai '+money(Math.min(...prices))));card.append(action('Lihat produk',async()=>{categoryFilter='';$('search').value=p.name;await openView('catalog');}));node.append(card);}if(!products.length)empty(node,'Belum ada produk best seller.');}
+function renderBest(){const node=$('best-sellers');node.replaceChildren();const products=categories.flatMap(c=>c.products||[]).filter(p=>p.best_seller).slice(0,6);for(const p of products){const card=el('article',null,'best-card');const img=photoNode(p.name);if(img)card.append(img);card.append(el('strong',p.name,'product-name'));const prices=(p.variants||[]).map(v=>Number(v.price)).filter(Number.isFinite);if(prices.length)card.append(el('small','Mulai '+money(Math.min(...prices)),'product-price'));card.append(action('Lihat produk',async()=>{categoryFilter='';$('search').value=p.name;await openView('catalog');}));node.append(card);}if(!products.length)empty(node,'Belum ada produk best seller.');}
 $('search').addEventListener('input',renderCatalog);
 function renderCart(){const node=$('items');node.replaceChildren();let total=0,count=0;for(const item of cart.values()){total+=item.price*item.quantity;count+=item.quantity;const row=el('article',null,'entry');row.append(el('strong',item.name),el('p',item.quantity+' × '+money(item.price)),action('Kurangi 1',()=>{if(--item.quantity<=0)cart.delete(item.id);renderCart();}),action('Tambah 1',()=>{if(item.quantity>=Math.min(100,item.stock))throw new Error('Jumlah melebihi stok.');item.quantity++;renderCart();}),action('Hapus',()=>{cart.delete(item.id);renderCart();}));node.append(row);}$('count').textContent=count;$('total').textContent=money(total);$('cart-estimate').textContent=money(total);$('order-button').disabled=!count;$('order-button').textContent=checkoutDraft?'Periksa / kirim ulang pesanan':'Buat pesanan COD';if(!count)empty(node,'Keranjang masih kosong.');node.querySelectorAll('button').forEach(b=>b.disabled=!!checkoutDraft);$('checkout').querySelectorAll('input,select,textarea').forEach(x=>x.disabled=!!checkoutDraft);updateFulfillment();updateDiscount();}
 async function loadAddresses(){const e=epoch;const r=await api('/api/addresses');if(e!==epoch)return;addresses=r.addresses||[];const node=$('addresses'),sel=$('address-select');const selected=sel.value;node.replaceChildren();sel.replaceChildren(new Option('Pilih alamat',''));for(const a of addresses){const id=Number(a.id);if(!Number.isSafeInteger(id)||id<=0)continue;const row=el('article',null,'entry');row.append(el('strong',a.label),el('p',[a.receiver_name,a.phone,a.address].filter(Boolean).join(' · ')),action('Hapus alamat',async()=>{if(!confirm('Hapus alamat ini?'))return;await api('/api/addresses/'+id,{method:'DELETE'});await loadAddresses();}));node.append(row);sel.add(new Option(a.label+' — '+a.address,String(id)));}if(selected&&[...sel.options].some(o=>o.value===selected))sel.value=selected;else{const preferred=addresses.find(a=>a.is_default);if(preferred)sel.value=String(preferred.id);}if(!node.children.length)empty(node,'Belum ada alamat.');updateFulfillment();}
