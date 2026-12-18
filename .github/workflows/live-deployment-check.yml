@@ -35,8 +35,16 @@ jobs:
               if [ "$code" = 200 ] && cmp -s "$file" "$out"; then echo "PASS $file $mode HTTP $code $cache"; else echo "FAIL $file $mode HTTP $code $cache"; failed=1; fi
             done
           done
+          # Owner is served directly by worker.js, not by the Member asset bundle.
+          node --input-type=module -e 'import fs from "node:fs"; const s=fs.readFileSync("worker.js","utf8"); const a=s.indexOf("const ownerHtml=")+16; const b=s.indexOf(";\nexport default",a); fs.writeFileSync("live-check/owner.expected.html",JSON.parse(s.slice(a,b)));'
+          for n in $(seq 1 12); do
+            curl -fsS --max-time 12 -L "https://owner.cirengindi.com/?release=$GITHUB_SHA" -o live-check/owner.actual.html || true
+            if cmp -s live-check/owner.expected.html live-check/owner.actual.html; then echo 'PASS Owner live HTML matches worker.js'; break; fi
+            sleep 5
+          done
+          if ! cmp -s live-check/owner.expected.html live-check/owner.actual.html; then echo 'FAIL Owner live HTML does not match worker.js'; failed=1; fi
           test "$failed" = 0
-          echo 'PASS: live homepage and all checked Member resources match this release'
+          echo 'PASS: Owner and all checked Member resources match this release'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
