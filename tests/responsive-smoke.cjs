@@ -1,6 +1,6 @@
 const { chromium, webkit } = require('@playwright/test');
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), http=require('node:http');
-const root=process.cwd(); const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.webp':'image/webp','.png':'image/png'};
+const root=process.cwd(); const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{let p=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(p!==root&&!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(p)&&fs.statSync(p).isDirectory())p=path.join(p,'index.html');if(!fs.existsSync(p)){res.writeHead(404).end();return;}res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res);});
 const catalog={categories:[{name:'Cireng & Jajanan',products:[{id:1,name:'Cireng',description:'Produk frozen',best_seller:true,variants:[{id:11,name:'520 gr',price:30000,stock:3}]}]},{name:'Frozen Food',products:[{id:2,name:'Chicken Katsu',description:'Lauk',best_seller:true,variants:[{id:21,name:'250 gr',price:28000,stock:2}]}]}]};
 const profiles=[['Android-small',chromium,{width:320,height:640}],['Android',chromium,{width:360,height:800}],['iPhone',webkit,{width:390,height:844}],['iPad-portrait',webkit,{width:768,height:1024}],['iPad-landscape',webkit,{width:1024,height:768}]];

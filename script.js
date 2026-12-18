@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const slides = document.querySelectorAll(".slide");
 
     const navItems = document.querySelectorAll(
-        ".bottom-navigation a, .bottom-navigation button"
+        ".bottom-nav .nav-item"
     );
 
     function showSlide(targetId) {
@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const itemTarget =
                 item.getAttribute("href") ||
-                (item.dataset.slide ? '#'+item.dataset.slide : item.dataset.target);
+                (item.dataset.slide ? "#"+item.dataset.slide : item.dataset.target);
 
             if (itemTarget === `#${target}`) {
                 item.classList.add("active");
@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const target =
                 item.getAttribute("href") ||
-                (item.dataset.slide ? '#'+item.dataset.slide : item.dataset.target);
+                (item.dataset.slide ? "#"+item.dataset.slide : item.dataset.target);
 
             if (!target || !target.startsWith("#")) {
                 return;
@@ -123,112 +123,97 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    /* =====================================================
-       WHATSAPP
-    ===================================================== */
+    /* CIRENG INDI PAGE SWIPE NAVIGATION
+       Swipe left/right between the five bottom tabs on touchscreens.
+       Vertical page scroll, the owner photo carousel, map and form controls
+       keep their existing interactions. No wraparound at either end. */
+    const ciSwipeArea = document.querySelector(".slides-container");
 
-    const whatsappNumber = "6282254710903";
+    if (ciSwipeArea && navItems.length > 1) {
+        const tabOrder = Array.from(navItems)
+            .map(item => item.dataset.slide)
+            .filter(id => id && document.getElementById(id));
 
-    function openWhatsApp(message) {
+        const ignoredSwipeTargets =
+            ".ci-story-carousel, .ci-visit-map, iframe, input, textarea, select, " +
+            "button, a, [contenteditable], [data-no-page-swipe], .ci-catalog-search";
 
-        const encodedMessage =
-            encodeURIComponent(message);
+        let swipeStart = null;
 
-        const url =
-            `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+        ciSwipeArea.addEventListener("touchstart", event => {
+            swipeStart = null;
+            if (event.touches.length !== 1) return;
 
-        window.open(
-            url,
-            "_blank",
-            "noopener,noreferrer"
-        );
+            const target = event.target;
+            if (!(target instanceof Element) || target.closest(ignoredSwipeTargets)) return;
+
+            const point = event.touches[0];
+            // Avoid intercepting the browser's edge-swipe Back/Forward gesture.
+            const screenWidth = window.innerWidth || document.documentElement.clientWidth;
+            if (point.clientX < 22 || point.clientX > screenWidth - 22) return;
+
+            swipeStart = {
+                identifier: point.identifier,
+                x: point.clientX,
+                y: point.clientY,
+                time: Date.now()
+            };
+        }, { passive: true });
+
+        ciSwipeArea.addEventListener("touchmove", event => {
+            if (!swipeStart) return;
+            if (event.touches.length !== 1) {
+                swipeStart = null;
+                return;
+            }
+            const point = event.touches[0];
+            if (point.identifier !== swipeStart.identifier) {
+                swipeStart = null;
+                return;
+            }
+            const dx = point.clientX - swipeStart.x;
+            const dy = point.clientY - swipeStart.y;
+            // Never turn an ordinary vertical scroll into a menu change.
+            if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx) * 1.1) {
+                swipeStart = null;
+            }
+        }, { passive: true });
+
+        ciSwipeArea.addEventListener("touchend", event => {
+            const start = swipeStart;
+            swipeStart = null;
+            if (!start) return;
+
+            const end = Array.from(event.changedTouches)
+                .find(point => point.identifier === start.identifier);
+            if (!end) return;
+
+            const dx = end.clientX - start.x;
+            const dy = end.clientY - start.y;
+            const minimumDistance = Math.max(60, Math.min(window.innerWidth * 0.09, 100));
+            if (Math.abs(dx) < minimumDistance ||
+                Math.abs(dx) < Math.abs(dy) * 1.4 ||
+                Date.now() - start.time > 1300) return;
+
+            const activeId = document.querySelector(".bottom-nav .nav-item.active")?.dataset.slide
+                || document.querySelector(".slides-container > .slide.active")?.id;
+            const current = tabOrder.indexOf(activeId);
+            if (current < 0) return;
+
+            const next = current + (dx < 0 ? 1 : -1);
+            if (next < 0 || next >= tabOrder.length) return;
+
+            const targetId = tabOrder[next];
+            showSlide("#" + targetId);
+            history.replaceState(null, "", "#" + targetId);
+        }, { passive: true });
+
+        ciSwipeArea.addEventListener("touchcancel", () => {
+            swipeStart = null;
+        }, { passive: true });
     }
 
-
-    /* =====================================================
-       PRODUCT ORDER BUTTON
-    ===================================================== */
-
-    const orderButtons =
-        document.querySelectorAll(".order-btn");
-
-    orderButtons.forEach((button) => {
-
-        button.addEventListener("click", () => {
-
-            const card =
-                button.closest(".product-card");
-
-            if (!card) return;
-
-            const productName =
-                card.querySelector("h3")?.textContent.trim()
-                || "Produk Cireng Indi";
-
-            const price =
-                card.querySelector(".price")?.textContent.trim()
-                || "";
-
-            const select =
-                card.querySelector("select");
-
-            let option = "";
-
-            if (select) {
-                option =
-                    select.options[
-                        select.selectedIndex
-                    ]?.textContent.trim()
-                    || "";
-            }
-
-            let message =
-                `Halo Cireng Indi, saya ingin memesan:\n\n` +
-                `Produk: ${productName}`;
-
-            if (option) {
-                message +=
-                    `\nPilihan: ${option}`;
-            }
-
-            if (price) {
-                message +=
-                    `\nHarga: ${price}`;
-            }
-
-            message +=
-                `\n\nMohon informasi selanjutnya. Terima kasih.`;
-
-            openWhatsApp(message);
-
-        });
-
-    });
-
-
-    /* =====================================================
-       TOMBOL WHATSAPP
-    ===================================================== */
-
-    const whatsappLinks =
-        document.querySelectorAll(
-            'a[href*="wa.me"], a[href*="whatsapp"]'
-        );
-
-    whatsappLinks.forEach((link) => {
-
-        link.addEventListener("click", (event) => {
-
-            event.preventDefault();
-
-            openWhatsApp(
-                "Halo Cireng Indi, saya ingin bertanya mengenai produk dan pemesanan."
-            );
-
-        });
-
-    });
-
+    /* Katalog produk menampilkan harga tanpa tombol pesan. Hubungi melalui menu Kontak. */
 
     /* =====================================================
        INSTAGRAM
@@ -288,112 +273,181 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    /* =====================================================
-       SELECT PRODUK
-       UPDATE HARGA OTOMATIS
-    ===================================================== */
+    /* Dua katalog terpisah, masing-masing dengan pencarian dalam halamannya sendiri. */
+    document.querySelectorAll(".ci-catalog-section").forEach(section => {
+        const input = section.querySelector(".ci-catalog-search-input");
+        const empty = section.querySelector(".ci-catalog-empty");
+        const groups = Array.from(section.querySelectorAll(".ci-catalog-group"));
+        if (!input || !empty || !groups.length) return;
 
-    const productCards =
-        document.querySelectorAll(".product-card");
+        const filterProducts = () => {
+            const q = input.value.toLocaleLowerCase("id").trim();
+            let visibleTotal = 0;
 
-    productCards.forEach((card) => {
+            groups.forEach(group => {
+                const categoryName = (group.dataset.ciGroup || "").toLocaleLowerCase("id");
+                let visibleHere = 0;
 
-        const select =
-            card.querySelector("select");
+                group.querySelectorAll(".ci-catalog-card").forEach(card => {
+                    const productName = (card.dataset.ciName || "").toLocaleLowerCase("id");
+                    const matched = !q || productName.includes(q) || categoryName.includes(q);
+                    card.hidden = !matched;
+                    if (matched) visibleHere++;
+                });
 
-        const priceElement =
-            card.querySelector(".price");
+                group.hidden = visibleHere === 0;
+                visibleTotal += visibleHere;
+            });
 
-        if (!select || !priceElement) {
-            return;
+            empty.hidden = visibleTotal > 0;
+        };
+
+        input.addEventListener("input", filterProducts);
+        filterProducts();
+    });
+
+    /* Old links to the previously separate Menu Lainnya page lead to the
+       combined Cireng & Camilan page. */
+    if (window.location.hash === "#lainnya") {
+        history.replaceState(null, "", "#cireng");
+        showSlide("#cireng");
+    }
+
+    /* Dokumentasi owner dan tenant — slideshow header Home */
+    const ciStoryCarousel = document.getElementById("ciOwnerTenantSlider");
+    if (ciStoryCarousel) {
+        const frames = Array.from(ciStoryCarousel.querySelectorAll("[data-ci-story-slide]"));
+        const dots = Array.from(ciStoryCarousel.querySelectorAll("[data-ci-to]"));
+        const counter = ciStoryCarousel.querySelector("[data-ci-story-count]");
+        const prefersReducedMotion = window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let currentPhoto = 0;
+        let isHovering = false;
+        let isFocused = false;
+        let startTouchX = null;
+
+        function setPhoto(index) {
+            if (!frames.length) return;
+            currentPhoto = (index + frames.length) % frames.length;
+
+            frames.forEach((frame, i) => {
+                const isCurrent = i === currentPhoto;
+                frame.classList.toggle("ci-is-current", isCurrent);
+                frame.setAttribute("aria-hidden", isCurrent ? "false" : "true");
+            });
+
+            dots.forEach((dot, i) => {
+                const isCurrent = i === currentPhoto;
+                dot.classList.toggle("ci-is-current", isCurrent);
+                dot.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+            });
+
+            if (counter) counter.textContent =
+                String(currentPhoto + 1).padStart(2, "0");
         }
 
-        function updatePrice() {
+        ciStoryCarousel.addEventListener("click", (event) => {
+            const arrow = event.target.closest("[data-ci-step]");
+            const dot = event.target.closest("[data-ci-to]");
+            if (arrow) setPhoto(currentPhoto + Number(arrow.dataset.ciStep));
+            else if (dot) setPhoto(Number(dot.dataset.ciTo));
+        });
 
-            const selectedOption =
-                select.options[
-                    select.selectedIndex
-                ];
+        ciStoryCarousel.addEventListener("keydown", (event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            event.stopPropagation();
+            setPhoto(currentPhoto + (event.key === "ArrowRight" ? 1 : -1));
+        });
 
-            if (!selectedOption) return;
-
-            const price =
-                selectedOption.dataset.price;
-
-            if (price) {
-                priceElement.textContent =
-                    price;
+        ciStoryCarousel.addEventListener("mouseenter", () => {
+            isHovering = true;
+        });
+        ciStoryCarousel.addEventListener("mouseleave", () => {
+            isHovering = false;
+        });
+        ciStoryCarousel.addEventListener("focusin", () => {
+            isFocused = true;
+        });
+        ciStoryCarousel.addEventListener("focusout", (event) => {
+            if (!ciStoryCarousel.contains(event.relatedTarget)) {
+                isFocused = false;
             }
+        });
+
+        ciStoryCarousel.addEventListener("touchstart", (event) => {
+            startTouchX = event.touches[0]?.clientX ?? null;
+        }, { passive: true });
+        ciStoryCarousel.addEventListener("touchend", (event) => {
+            if (startTouchX === null) return;
+            const endX = event.changedTouches[0]?.clientX;
+            const deltaX = typeof endX === "number" ? endX - startTouchX : 0;
+            startTouchX = null;
+            if (Math.abs(deltaX) > 40) {
+                setPhoto(currentPhoto + (deltaX < 0 ? 1 : -1));
+            }
+        }, { passive: true });
+
+        if (!prefersReducedMotion && frames.length > 1) {
+            window.setInterval(() => {
+                // Don't move photos while hidden, hovered, or keyboard-operated.
+                if (document.hidden || isHovering || isFocused) return;
+                if (ciStoryCarousel.getClientRects().length === 0) return;
+                setPhoto(currentPhoto + 1);
+            }, 4500);
         }
 
-        select.addEventListener(
-            "change",
-            updatePrice
-        );
-
-        updatePrice();
-
-    });
+        setPhoto(0);
+    }
 
 
-    /* =====================================================
-       KEYBOARD ACCESS
-       ← → UNTUK PINDAH SLIDE
-    ===================================================== */
+    /* CIRENG INDI REVEAL ON SCROLL
+       Adds gentle motion only when supported and desired.
+       Without JavaScript, or if reduced motion is requested, all content
+       remains visible and usable. */
+    const ciReduceMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    const ciSaveData = Boolean(navigator.connection?.saveData);
+    if (ciSaveData) document.body.classList.add("ci-save-data");
 
-    document.addEventListener("keydown", (event) => {
-        if (document.getElementById("public-site")?.hidden || event.target.closest?.("input,textarea,select,button,a,[contenteditable]")) return;
+    if (!ciReduceMotion && !ciSaveData && "IntersectionObserver" in window) {
+        const revealTargets = Array.from(document.querySelectorAll([
+            ".ci-catalog-heading",
+            ".ci-catalog-subheading",
+            ".ci-catalog-card",
+            ".ci-paket-heading",
+            ".ci-paket-card",
+            ".ci-home-overview",
+            ".ci-home-details",
+            "#kontak .contact-card",
+            "#kontak .maps-card"
+        ].join(",")));
 
-        if (
-            event.key !== "ArrowLeft" &&
-            event.key !== "ArrowRight"
-        ) {
-            return;
+        if (revealTargets.length) {
+            const ciRevealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add("ci-inview");
+                    observer.unobserve(entry.target);
+                });
+            }, { threshold: 0.06, rootMargin: "0px 0px -5% 0px" });
+
+            revealTargets.forEach((el, index) => {
+                const delay = el.classList.contains("ci-catalog-card")
+                    ? (index % 4) * 58
+                    : el.classList.contains("ci-paket-card") ? (index % 2) * 95 : 0;
+                el.style.setProperty("--ci-reveal-delay", delay + "ms");
+                el.classList.add("ci-reveal");
+                ciRevealObserver.observe(el);
+            });
+            document.body.classList.add("ci-motion-enabled");
         }
+    }
 
-        const activeSlide =
-            document.querySelector(".slide.active");
-
-        if (!activeSlide) return;
-
-        const currentIndex =
-            Array.from(slides).indexOf(activeSlide);
-
-        let nextIndex = currentIndex;
-
-        if (event.key === "ArrowRight") {
-            nextIndex =
-                Math.min(
-                    currentIndex + 1,
-                    slides.length - 1
-                );
-        }
-
-        if (event.key === "ArrowLeft") {
-            nextIndex =
-                Math.max(
-                    currentIndex - 1,
-                    0
-                );
-        }
-
-        const nextSlide =
-            slides[nextIndex];
-
-        if (nextSlide) {
-
-            const target =
-                `#${nextSlide.id}`;
-
-            showSlide(target);
-
-            history.replaceState(
-                null,
-                "",
-                target
-            );
-        }
-
-    });
+    /* Pause ambient visual effects when the tab is not visible. */
+    const ciPauseMotion = () => {
+        document.body.classList.toggle("ci-page-paused", document.hidden);
+    };
+    document.addEventListener("visibilitychange", ciPauseMotion);
+    ciPauseMotion();
 
 });

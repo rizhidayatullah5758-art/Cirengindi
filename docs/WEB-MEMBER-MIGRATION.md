@@ -14,3 +14,6 @@ Audit hardening: form register follows DB username constraints; unresolved check
 
 ## Clean public release
 The obsolete member directory has been removed from the active GitHub tree. Prior history remains recoverable. Password recovery now returns to /#member and uses its own stylesheet. Deployment verification checks the real HTTPS homepage, worker, manifest and recovery resources. Existing domain-specific cache credentials, if configured, are used only to purge the listed website files after the GitHub origin matches the current release. No DNS, SSL, routing or database changes are made.
+
+## Actual Worker deployment
+The original live public website is sourced from starpointgarageindonesia-wq/cirengindi docs (HTML, original CSS, public script and icons), preserving its design and content. Only the Member entry, shadow-root app, push manifest, and member-route guard are added. Current source is rizhidayatullah5758-art/Cirengindi, main. wrangler.jsonc targets the existing Worker cirengindi, not a new domain. .assetsignore allows only public release files; admin and API DNS are untouched. Old GitHub Pages diagnostic is replaced with checks of actual HTTPS Worker content. Deployment requires the existing Cloudflare build integration to point at this repo.
