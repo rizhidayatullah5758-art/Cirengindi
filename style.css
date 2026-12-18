@@ -3029,3 +3029,37 @@ body{
  .brand-header .member-nav svg{width:20px;height:20px}
  .brand-header .member-nav .member-nav-arrow{width:16px;height:16px}
 }
+
+/* Keep the Member entry at the right edge without covering the brand or food showcase. */
+#public-site .brand-header{
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;
+ grid-template-areas:"logo brand member";
+ align-items:center;
+}
+#public-site .brand-header>.brand-logo{grid-area:logo}
+#public-site .brand-header>.brand-text{grid-area:brand;min-width:0}
+#public-site .brand-header>.ci-header-feature{grid-area:feature}
+#public-site .brand-header>.member-nav{grid-area:member;justify-self:end;align-self:center;margin:0;position:relative;z-index:2}
+@media(min-width:1200px){
+ #public-site .brand-header{
+  grid-template-columns:auto auto minmax(0,1fr) auto;
+  grid-template-areas:"logo brand feature member";
+ }
+ #public-site .ci-header-feature{margin-right:22px}
+}
+@media(min-width:700px) and (max-width:1199px){
+ #public-site .brand-header{
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"logo brand member" "logo brand feature";
+  row-gap:12px;
+ }
+ #public-site .brand-header>.ci-header-feature{justify-self:end;margin-left:0;margin-right:22px}
+}
+@media(max-width:480px){
+ #public-site .brand-header{
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-areas:"logo brand" "member member";
+  row-gap:10px;
+ }
+}
