@@ -451,3 +451,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ciPauseMotion();
 
 });
+
+/* Compatibility for previously cached Member HTML. */
+(()=>{const apply=()=>{for(const host of document.querySelectorAll('*')){const root=host.shadowRoot;if(!root)continue;const bell=root.querySelector('.welcome button[data-view="notifications"]');if(!bell)continue;if(!root.querySelector('#ci-bell-compat')){const s=document.createElement('style');s.id='ci-bell-compat';s.textContent='.welcome button[data-view="notifications"]{font-size:0!important;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important}.welcome button[data-view="notifications"] svg{width:24px!important;height:24px!important}';root.append(s);}bell.setAttribute('aria-label','Buka notifikasi');}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();window.addEventListener('load',apply,{once:true});})();
