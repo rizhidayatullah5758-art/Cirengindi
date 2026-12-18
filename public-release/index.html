@@ -1130,7 +1130,7 @@ input:focus,select:focus,textarea:focus{border-color:#b27b35}
 </style><header class="top"><a href="#tentang" data-close-member class="brand"><img src="ci-assets/logo_cireng_indi.png" alt=""><span>Cireng Indi<small>Tanah Grogot, Paser</small></span></a><button class="back-link" type="button" data-close-member aria-label="Kembali ke website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span class="close-label">Website utama</span></button></header>
 <main>
 <p id="status" role="status" aria-live="polite" tabindex="-1" hidden></p>
-<section id="auth" class="panel auth-panel"><div class="auth-heading"><img src="ci-assets/logo_cireng_indi.png" alt="Cireng Indi"><span class="eyebrow">CIRENG INDI MEMBER</span><h1>Hai, Sahabat Indi!</h1><p>Pesan camilan favorit dan kumpulkan Cireng Points langsung dari website.</p></div><div class="tabs" aria-label="Akun"><button type="button" data-auth="login">Masuk</button><button type="button" data-auth="register">Daftar</button><button type="button" data-auth="forgot">Lupa password</button></div>
+<section id="session-restore" class="panel auth-panel" hidden><h1>Masuk otomatis</h1><p id="restore-message" role="status" aria-live="polite">Memeriksa sesi Member…</p><button id="retry-session" class="primary" type="button" hidden>Coba lagi</button></section><section id="auth" class="panel auth-panel"><div class="auth-heading"><img src="ci-assets/logo_cireng_indi.png" alt="Cireng Indi"><span class="eyebrow">CIRENG INDI MEMBER</span><h1>Hai, Sahabat Indi!</h1><p>Pesan camilan favorit dan kumpulkan Cireng Points langsung dari website.</p></div><div class="tabs" aria-label="Akun"><button type="button" data-auth="login">Masuk</button><button type="button" data-auth="register">Daftar</button><button type="button" data-auth="forgot">Lupa password</button></div>
 <form id="login"><label>Username<input name="username" required maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Masuk</button></form>
 <form id="register" hidden><label>Nama lengkap<input name="name" required maxlength="100" autocomplete="name"></label><label>Username<input name="username" required minlength="4" maxlength="20" pattern="[A-Za-z0-9._]{4,20}" title="4–20 karakter: huruf, angka, titik, atau garis bawah" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Nomor WhatsApp (opsional)<input name="phone" type="tel" maxlength="30" autocomplete="tel"></label><label>Password (minimal 8 karakter)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Ulangi password<input name="password_confirmation" type="password" required minlength="8" autocomplete="new-password"></label><button class="primary">Daftar member</button></form>
 <form id="forgot" hidden><label>Email terdaftar<input name="email" type="email" required autocomplete="email"></label><button class="primary">Kirim tautan pemulihan</button></form></section>
@@ -1164,6 +1164,19 @@ memberRoot.append(document.getElementById('ci-member-template').content.cloneNod
 const $=id=>memberRoot.getElementById(id);
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 let session=null, me=null, categories=[], addresses=[], cart=new Map(), epoch=0, checkoutUncertain=false;
+const SESSION_KEY='ci-member-session-v1', IDLE_LIMIT=7*24*60*60*1000;
+let sessionId=null,lastActivity=0,sessionStored=false,restoreJob=null;
+function readSession(){try{const r=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');return r&&typeof r.id==='string'&&typeof r.token==='string'&&typeof r.refresh_token==='string'&&Number.isFinite(r.lastActivity)?r:null;}catch{return null;}}
+function freshSession(r){return !!r&&r.lastActivity<=Date.now()+60000&&Date.now()-r.lastActivity<IDLE_LIMIT;}
+function saveSession(){if(!session?.token||!session?.refresh_token||!sessionId)return;try{const current=readSession();if(sessionStored&&current?.id!==sessionId)return;localStorage.setItem(SESSION_KEY,JSON.stringify({id:sessionId,token:session.token,refresh_token:session.refresh_token,lastActivity:Math.max(lastActivity,current?.id===sessionId?current.lastActivity:0)}));sessionStored=true;}catch{}}
+function adoptSession(r){session={token:r.token,refresh_token:r.refresh_token};sessionId=r.id;lastActivity=r.lastActivity;sessionStored=true;}
+function clearSessionRecord(){try{const current=readSession();if(!sessionId||current?.id===sessionId)localStorage.removeItem(SESSION_KEY);}catch{}}
+function checkIdle(){if(!session)return false;const current=readSession();if(sessionStored&&current?.id!==sessionId){sessionLost(false);status('Sesi berubah. Buka kembali Member.');return false;}if(current?.id===sessionId){lastActivity=Math.max(lastActivity,current.lastActivity);session={token:current.token,refresh_token:current.refresh_token};}if(Date.now()-lastActivity>=IDLE_LIMIT){sessionLost();status('Tidak aktif selama 7 hari. Silakan masuk kembali.');return false;}return true;}
+function markActivity(force=false){if(memberHost.hidden||document.visibilityState==='hidden'||!session||!me||!checkIdle())return;if(force||Date.now()-lastActivity>=60000){lastActivity=Date.now();saveSession();}}
+function invalidRefresh(e){return [400,401,403].includes(e?.status);}
+function tokenNearExpiry(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const exp=JSON.parse(atob(part)).exp;return Number.isFinite(exp)&&exp*1000-Date.now()<60000;}catch{return false;}}
+async function ensureSession(){if(!checkIdle())throw Error('Silakan masuk kembali.');if(tokenNearExpiry(session.token))await refresh();}
+
 let pending=new Set(), categoryFilter='', checkoutDraft=null, selectedProduct=null, selectedVariant=null, detailQuantity=1, catalogScroll=0, detailTrigger=null;
 const productPhotos={"cireng":"member-official-01.webp","cireng isi":"member-official-02.webp","cilok":"member-official-03.webp","sempol ayam":"member-official-04.webp","tahu bakso":"member-official-05.webp","pempek ikan tenggiri":"member-official-06.webp","chicken katsu":"member-official-07.webp","nugget ayam":"member-official-08.webp","bola ayam keju":"member-official-09.webp","bitterballen":"member-official-10.webp","bakso ayam":"member-official-11.webp","ebi furai":"member-official-12.webp","baceman frozen":"member-official-13.webp","ayam ungkep":"member-official-14.webp","dimsum crispy":"member-official-15.webp","rollade ayam":"member-official-16.webp","kebab pisang":"member-official-17.webp","kebab daging":"member-official-18.webp","corndog":"member-official-19.webp","churros":"member-official-20.webp","kentang goreng frozen":"member-official-21.webp","frozen mix platter":"member-official-22.webp","jamu manjakani":"member-official-23.webp","jamu komplit":"member-official-24.webp","jamu kunyit asam":"member-official-25.webp","jahe latte":"member-official-26.webp","jahe original":"member-official-27.webp","sari kacang hijau":"member-official-28.webp","puding mix":"member-official-29.webp","salad jelly":"member-official-30.webp","rengginang":"member-official-31.webp","cireng original":"member-official-01.webp","kentang goreng":"member-official-21.webp","manjakani":"member-official-23.webp","komplit":"member-official-24.webp","kunyit asam":"member-official-25.webp"};
 function photoFor(name){const key=String(name||'').trim().toLowerCase();return productPhotos[key]||productPhotos[key.replace(/ original$/,'')]||null;}
@@ -1180,7 +1193,7 @@ function status(message){$('status').textContent=message||'';$('status').hidden=
 function el(tag,txt,cls){const node=document.createElement(tag);if(txt!=null)node.textContent=String(txt);if(cls)node.className=cls;return node;}
 function action(label,fn){const b=el('button',label);b.type='button';b.addEventListener('click',()=>busy(b,fn));return b;}
 function empty(node,message){node.replaceChildren(el('p',message));}
-function sessionLost(){$('detail-order-footer').hidden=true;$('option-photo').replaceChildren();$('option-list').replaceChildren();selectedProduct=null;selectedVariant=null;detailTrigger=null;catalogScroll=0;session=null;me=null;epoch++;cart.clear();addresses=[];categories=[];checkoutUncertain=false;checkoutDraft=null;['products','items','reward-list','orders','addresses','best-sellers','category-list','point-history','notifications-list'].forEach(id=>$(id).replaceChildren());$('profile-info').textContent='';$('greeting').textContent='Halo, Member';$('points').textContent='—';$('avatar-letter').textContent='M';$('cart-estimate').textContent=money(0);$('member-points').textContent='—';categoryFilter='';$('count').textContent='0';$('total').textContent=money(0);$('search').value='';$('checkout').reset();$('address-form').reset();$('app').hidden=true;$('auth').hidden=false;memberRoot.querySelector('.bottom-tabs').hidden=true;selectAuth('login');}
+function sessionLost(clear=true){if(clear)clearSessionRecord();sessionId=null;sessionStored=false;lastActivity=0;$('session-restore').hidden=true;$('detail-order-footer').hidden=true;$('option-photo').replaceChildren();$('option-list').replaceChildren();selectedProduct=null;selectedVariant=null;detailTrigger=null;catalogScroll=0;session=null;me=null;epoch++;cart.clear();addresses=[];categories=[];checkoutUncertain=false;checkoutDraft=null;['products','items','reward-list','orders','addresses','best-sellers','category-list','point-history','notifications-list'].forEach(id=>$(id).replaceChildren());$('profile-info').textContent='';$('greeting').textContent='Halo, Member';$('points').textContent='—';$('avatar-letter').textContent='M';$('cart-estimate').textContent=money(0);$('member-points').textContent='—';categoryFilter='';$('count').textContent='0';$('total').textContent=money(0);$('search').value='';$('checkout').reset();$('address-form').reset();$('app').hidden=true;$('auth').hidden=false;memberRoot.querySelector('.bottom-tabs').hidden=true;selectAuth('login');}
 async function raw(url,{method='GET',body,token}={}){
   const headers={apikey:KEY,Accept:'application/json'};
   if(token)headers.Authorization='Bearer '+token;
@@ -1195,24 +1208,32 @@ async function raw(url,{method='GET',body,token}={}){
 }
 let refreshJob=null;
 async function refresh(){
-  if(!session?.refresh_token)throw new Error('Masuk kembali.');
-  const e=epoch, token=session.refresh_token;
-  if(!refreshJob)refreshJob=raw(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:token}}).then(data=>{
-    if(epoch!==e||!session)throw new Error('Sesi berubah.');
-    if(!data.access_token||!data.refresh_token)throw new Error('Sesi tidak valid.');
-    session={token:data.access_token,refresh_token:data.refresh_token};
-  }).finally(()=>{refreshJob=null;});
-  return refreshJob;
+ if(!checkIdle()||!session?.refresh_token)throw Error('Masuk kembali.');
+ if(refreshJob)return refreshJob;
+ const e=epoch,id=sessionId,original=session.refresh_token;
+ const run=async()=>{
+   if(e!==epoch||sessionId!==id||!checkIdle())throw Error('Sesi berubah.');
+   if(session.refresh_token!==original)return;
+   try{
+     const data=await raw(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token}});
+     if(e!==epoch||sessionId!==id)throw Error('Sesi berubah.');
+     if(!data.access_token||!data.refresh_token)throw Object.assign(Error('Sesi tidak valid.'),{status:401});
+     if(sessionStored&&readSession()?.id!==id){sessionLost(false);throw Error('Sesi berubah.');}
+     session={token:data.access_token,refresh_token:data.refresh_token};saveSession();
+   }catch(err){if(e===epoch&&invalidRefresh(err))sessionLost();throw err;}
+ };
+ refreshJob=(navigator.locks?.request?navigator.locks.request(SESSION_KEY,run):run()).finally(()=>{refreshJob=null;});
+ return refreshJob;
 }
 async function api(path,{method='GET',body,auth=true}={}){
+  if(auth)await ensureSession();
   const e=epoch;
-  if(auth&&!session)throw new Error('Silakan masuk terlebih dahulu.');
   const token=auth?session.token:undefined;
   try{return await raw(API+path,{method,body,token});}
   catch(error){
     if(!auth||error.status!==401||e!==epoch)throw error;
     try{if(session?.token===token)await refresh();if(e!==epoch||!session)throw new Error('Sesi berubah.');}
-    catch(err){if(e===epoch)sessionLost();throw err;}
+    catch(err){throw err;}
     // Never retry a mutation automatically.
     if(method!=='GET')throw new Error('Sesi diperbarui. Periksa hasil sebelum mengulangi tindakan.');
     return raw(API+path,{method,body,token:session.token});
@@ -1233,8 +1254,13 @@ async function authenticate(mode,form,data){
   const result=await api('/api/auth/'+mode,{method:'POST',body:data,auth:false});
   form.reset();
   if(!result.token){if(mode==='login')throw new Error('Login belum menghasilkan sesi yang valid.');selectAuth('login');status('Pendaftaran diterima. Periksa email jika diperlukan, kemudian masuk.');return;}
-  epoch++;session={token:result.token,refresh_token:result.refresh_token};cart.clear();checkoutUncertain=false;checkoutDraft=null;
+  epoch++;session={token:result.token,refresh_token:result.refresh_token};sessionId=crypto.randomUUID();sessionStored=false;lastActivity=Date.now();cart.clear();checkoutUncertain=false;checkoutDraft=null;
   try{await loadMe();}catch(e){sessionLost();throw e;}
+  saveSession();
+  await enterMember();
+}
+async function enterMember(){
+  $('session-restore').hidden=true;
   pushAccountCheck=resetForeignPush().catch(()=>{});
   restoreCheckout();
   $('auth').hidden=true;$('app').hidden=false;memberRoot.querySelector('.bottom-tabs').hidden=false;
@@ -1302,7 +1328,7 @@ function pointsForCheckout(){return $('use-points').checked?Math.max(0,Math.min(
 function updateDiscount(){const max=Math.max(0,Math.min(1000000,Math.floor(Number(me?.points)||0),Math.floor(cartSubtotal()/500)));const points=checkoutDraft?.p_points??pointsForCheckout();$('checkout-balance').textContent=checkoutDraft?'Pesanan sebelumnya menggunakan '+checkoutDraft.p_points+' poin.':(Number(me?.points)||0)+' poin tersedia · maksimal '+max+' poin untuk pesanan ini';$('use-points').disabled=!!checkoutDraft||max===0;$('discount-estimate').textContent=money(points*500);$('net-estimate').textContent=money(Math.max(0,cartSubtotal()-points*500));}
 $('use-points').onchange=updateDiscount;
 function uuid(){if(globalThis.crypto?.randomUUID)return globalThis.crypto.randomUUID();const b=globalThis.crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(v=>v.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
-async function rest(path,{method='GET',body}={}){if(!session)throw new Error('Silakan masuk terlebih dahulu.');const e=epoch;const token=session.token;try{return await raw(BASE+'/rest/v1/'+path,{method,body,token});}catch(err){if(err.status!==401||e!==epoch)throw err;if(session?.token===token)await refresh();if(e!==epoch||!session)throw err;return raw(BASE+'/rest/v1/'+path,{method,body,token:session.token});}}
+async function rest(path,{method='GET',body}={}){await ensureSession();const e=epoch;const token=session.token;try{return await raw(BASE+'/rest/v1/'+path,{method,body,token});}catch(err){if(err.status!==401||e!==epoch)throw err;if(session?.token===token)await refresh();if(e!==epoch||!session)throw err;return raw(BASE+'/rest/v1/'+path,{method,body,token:session.token});}}
 bindForm('checkout',async(f,d)=>{
  if(!cart.size)throw new Error('Keranjang kosong.');
  if(!checkoutDraft){
@@ -1363,7 +1389,7 @@ function preparePush(){
  return pushReady;
 }
 function fromB64(s){const p=s+'='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(p.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
-async function pushCall(path,body){if(!session)throw Error('Masuk dulu ke akun Member.');const e=epoch,token=session.token;try{return await raw(PUSH_API+'/'+path,{method:body?'POST':'GET',body,token});}catch(err){if(err.status!==401||e!==epoch)throw err;if(session?.token===token)await refresh();if(e!==epoch||!session)throw err;return raw(PUSH_API+'/'+path,{method:body?'POST':'GET',body,token:session.token});}}
+async function pushCall(path,body){await ensureSession();const e=epoch,token=session.token;try{return await raw(PUSH_API+'/'+path,{method:body?'POST':'GET',body,token});}catch(err){if(err.status!==401||e!==epoch)throw err;if(session?.token===token)await refresh();if(e!==epoch||!session)throw err;return raw(PUSH_API+'/'+path,{method:body?'POST':'GET',body,token:session.token});}}
 async function syncPushUI(){if(!pushSupported())return;await pushAccountCheck;const reg=await preparePush();if(!reg){showPushMessage('Service worker belum siap. Coba muat ulang.');return;}const sub=await reg.pushManager.getSubscription();if(Notification.permission==='denied'){showPushMessage('Izin notifikasi diblokir. Ubah melalui pengaturan browser/perangkat.');return;}showPushMessage(sub&&pushOwner===me?.user?.id?'Notifikasi aktif untuk akun ini.':'Tekan Aktifkan untuk menghubungkan notifikasi ke akun ini.');}
 async function resetForeignPush(){
  if(!pushSupported())return;
@@ -1392,13 +1418,51 @@ async function loadNotifications(){const node=$('notifications-list'),uid=me?.us
 const publicSite=document.getElementById('public-site');
 const entry=document.querySelector('a.member-nav');
 let priorScroll=0,notificationEntry=false;
+async function restoreMember(){
+ if(restoreJob)return restoreJob;
+ const saved=readSession();
+ if(!freshSession(saved)){if(saved){clearSessionRecord();status('Tidak aktif selama 7 hari. Silakan masuk kembali.');}return;}
+ $('auth').hidden=true;$('app').hidden=true;$('session-restore').hidden=false;$('retry-session').hidden=true;$('restore-message').textContent='Memeriksa sesi Member…';
+ adoptSession(saved);epoch++;const e=epoch;
+ restoreJob=(async()=>{
+  try{await loadMe();if(e!==epoch||!session||!me)return;markActivity(true);await enterMember();}
+  catch(err){
+   if(e!==epoch){if(!session)status('Sesi berakhir. Silakan masuk kembali.');return;}
+   if(err.status===401){sessionLost();status('Sesi berakhir. Silakan masuk kembali.');}
+   else if(me){status(err.message||'Data belum dapat dimuat.');}
+   else{$('restore-message').textContent='Koneksi belum tersedia. Sesi tetap tersimpan.';$('retry-session').hidden=false;}
+  }
+ })().finally(()=>{restoreJob=null;});
+ return restoreJob;
+}
+$('retry-session').onclick=()=>restoreMember();
+function resumeMember(){
+ if(memberHost.hidden||document.visibilityState==='hidden')return;
+ if(session&&me){if(checkIdle()){markActivity(true);if(tokenNearExpiry(session.token))refresh().catch(e=>status(e.message));}}
+ else if(!restoreJob&&readSession())restoreMember();
+}
+for(const eventName of ['pointerdown','keydown','input','touchstart','scroll'])memberRoot.addEventListener(eventName,()=>markActivity(),{capture:true,passive:true});
+document.addEventListener('visibilitychange',resumeMember);
+window.addEventListener('pageshow',resumeMember);
+window.addEventListener('focus',resumeMember);
+window.addEventListener('storage',event=>{
+ if(event.key!==SESSION_KEY&&event.key!==null)return;
+ if(!sessionId)return;
+ const saved=readSession();
+ if(saved?.id===sessionId&&freshSession(saved)){adoptSession(saved);return;}
+ sessionLost(false);
+ if(!memberHost.hidden){status('Sesi Member berubah.');if(freshSession(saved))restoreMember();}
+});
+setInterval(()=>{if(session&&me&&!memberHost.hidden&&document.visibilityState!=='hidden')checkIdle();},60000);
 function openMember(notifications=false){
  notificationEntry=notifications;
  if(memberHost.hidden){priorScroll=window.scrollY;publicSite.hidden=true;memberHost.hidden=false;entry.setAttribute('aria-expanded','true');document.documentElement.classList.add('ci-member-open');window.scrollTo(0,0);}
  preparePush();
- if(notifications&&session)openView('notifications').catch(e=>status(e.message));
+ if(session&&me&&checkIdle()){markActivity(true);if(notifications)openView('notifications').catch(e=>status(e.message));}
+ else if(!restoreJob)restoreMember();
 }
 function closeMember(){
+ markActivity(true);
  notificationEntry=false;memberHost.hidden=true;publicSite.hidden=false;entry.setAttribute('aria-expanded','false');
  document.documentElement.classList.remove('ci-member-open');
  if(/^#member(?:-notifications)?$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
