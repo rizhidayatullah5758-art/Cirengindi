@@ -22,7 +22,7 @@ jobs:
             sleep 5
           done
           failed=0
-          for file in index.html ci-member-sw.js ci-member.webmanifest reset-password/index.html reset-password/reset.js reset-password/reset.css style.css script.js privacy/index.html ci-assets/logo_cireng_indi.png ci-assets/product_cireng.webp assets/icons/whatsapp.svg; do
+          for file in index.html ci-member-sw.js ci-member.webmanifest reset-password/index.html reset-password/reset.js reset-password/reset.css style.css script.js privacy/index.html ci-assets/logo_cireng_indi.png ci-assets/product_cireng.webp ci-assets/header-cireng-full.svg ci-assets/header-katsu-full.svg ci-assets/header-jamu-full.svg assets/icons/whatsapp.svg; do
             url="https://cirengindi.com/$file"
             case "$file" in index.html) url="https://cirengindi.com/";; */index.html) url="https://cirengindi.com/${file%index.html}";; esac
             mkdir -p "live-check/$(dirname "$file")"
