@@ -8,26 +8,35 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - name: Verify Worker release
+      - name: Verify active Worker and every public resource
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p live-check
           for n in $(seq 1 12); do
-            curl -sS --max-time 15 -L "https://cirengindi.com/?release=$GITHUB_SHA" -o live-check/index.html || true
+            curl -sS --max-time 12 -L "https://cirengindi.com/?release=$GITHUB_SHA" -o live-check/index.html || true
             if cmp -s index.html live-check/index.html; then break; fi
             sleep 5
           done
-          cmp -s index.html live-check/index.html || { echo 'BLOCKER: active Cloudflare Worker has not published this GitHub revision'; exit 1; }
-          for file in ci-member-sw.js ci-member.webmanifest reset-password/reset.js style.css script.js; do
+          failed=0
+          for file in index.html ci-member-sw.js ci-member.webmanifest reset-password/index.html reset-password/reset.js reset-password/reset.css style.css script.js privacy/index.html ci-assets/logo_cireng_indi.png ci-assets/product_cireng.webp assets/icons/whatsapp.svg; do
+            url="https://cirengindi.com/$file"
+            case "$file" in index.html) url="https://cirengindi.com/";; */index.html) url="https://cirengindi.com/${file%index.html}";; esac
             mkdir -p "live-check/$(dirname "$file")"
-            curl -fsS --max-time 15 -L "https://cirengindi.com/$file" -o "live-check/$file"
-            cmp -s "$file" "live-check/$file"
+            for mode in plain versioned; do
+              target="$url"
+              if [ "$mode" = versioned ]; then target="$url?release=$GITHUB_SHA"; fi
+              out="live-check/$file.$mode"
+              code=$(curl -sS --max-time 15 -L -D "$out.headers" -o "$out" -w '%{http_code}' "$target") || code=000
+              cache=$(grep -i '^cf-cache-status:' "$out.headers" | tail -1 | tr -d '\r' || true)
+              if [ "$code" = 200 ] && cmp -s "$file" "$out"; then echo "PASS $file $mode HTTP $code $cache"; else echo "FAIL $file $mode HTTP $code $cache"; failed=1; fi
+            done
           done
-          echo 'PASS: cirengindi.com serves this release, Member and push worker.'
+          test "$failed" = 0
+          echo 'PASS: live homepage and all checked Member resources match this release'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
