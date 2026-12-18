@@ -3087,29 +3087,8 @@ body{
  #public-site .ci-brand-accent-copy strong{font-size:20px}
 }
 
-/* Member launcher floats above the public navigation; the Member app itself is unchanged. */
-#public-site .brand-header{grid-template-columns:auto minmax(0,1fr)}
-@media(min-width:740px){
- #public-site .brand-header{grid-template-columns:auto minmax(0,1fr) auto}
- #public-site .brand-header>.ci-brand-accent{border-right:0;padding-right:0}
-}
-#public-site>.ci-member-floating{
- position:fixed;z-index:1001;right:max(16px,calc((100% - 1180px)/2 + 16px),env(safe-area-inset-right,0px));
- bottom:calc(88px + env(safe-area-inset-bottom,0px));
- display:inline-flex;align-items:center;justify-content:center;gap:9px;
- min-width:144px;min-height:52px;padding:12px 17px;
- border:2px solid #fff0b0;border-radius:999px;background:#ffd52d;color:#801111;
- font-size:16px;font-weight:800;line-height:1.2;text-decoration:none;
- box-shadow:0 6px 20px rgba(63,12,3,.35),0 2px 5px rgba(63,12,3,.18);
- touch-action:manipulation;cursor:pointer;white-space:nowrap;
-}
-#public-site>.ci-member-floating svg{flex:none;width:22px;height:22px}
-#public-site>.ci-member-floating .member-nav-arrow{width:16px;height:16px}
-#public-site>.ci-member-floating:focus-visible{outline:3px solid #801111;outline-offset:3px}
-#public-site>.ci-member-floating:active{transform:translateY(1px)}
-#public-site>.ci-member-floating{animation:ci-member-launcher-in .35s ease-out both}
-@keyframes ci-member-launcher-in{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:699px){
- #public-site>.ci-member-floating{right:max(12px,calc((100% - 480px)/2 + 12px),env(safe-area-inset-right,0px));min-height:48px;min-width:120px;padding:10px 13px;font-size:15px;bottom:calc(86px + env(safe-area-inset-bottom,0px))}
-}
-@media(prefers-reduced-motion:reduce){#public-site>.ci-member-floating{animation:none}}
+/* Pop entrance at the original header position, not a floating launcher. */
+#public-site .brand-header>.member-nav{transform-origin:center;animation:ci-member-button-pop .48s cubic-bezier(.22,.9,.35,1) both;transition:background-color .18s ease,box-shadow .18s ease,transform .18s ease}
+@keyframes ci-member-button-pop{0%{opacity:0;transform:scale(.8)}65%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@media(hover:hover){#public-site .brand-header>.member-nav:hover{transform:scale(1.035)}}
+@media(prefers-reduced-motion:reduce){#public-site .brand-header>.member-nav{animation:none;transition:none}}
