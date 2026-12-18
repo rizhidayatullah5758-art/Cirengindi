@@ -15,7 +15,7 @@ try{
 const token=req.headers.get("Authorization")?.match(/^Bearer (.+)$/i)?.[1];if(!token)throw new Failure("Masuk sebagai Owner.",401);
 const verified=await request("/auth/v1/user","GET",undefined,token,pub);const actor=verified.data;if(!verified.r.ok||!actor?.id)throw new Failure("Sesi tidak valid.",401);
 const staff=await query("staff_profiles","select=role,active&user_id=eq."+encodeURIComponent(actor.id));
-if(!staff.some(x=>x.active&&x.role==="owner_admin"))throw new Failure("Akses ditolak.",403);
+if(actor.email?.toLowerCase()!=="owner@cirengindi.com"||!staff.some(x=>x.active&&x.role==="owner_admin"))throw new Failure("Akses ditolak.",403);
 const body=await req.json().catch(()=>null);if(!body||typeof body.member_id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.member_id))throw new Failure("Member tidak valid.");
 const id=body.member_id, eq=encodeURIComponent(id);
 if(id===actor.id)throw new Failure("Akun staf tidak dapat diubah dari menu Member.",403);
@@ -24,9 +24,10 @@ if(!memberships.some(x=>x.business_code==="cireng_indi"))throw new Failure("Memb
 if((await query("staff_profiles","select=user_id&user_id=eq."+eq)).length)throw new Failure("Akun staf dilindungi.",403);
 const profiles=await query("member_profiles","select=full_name,username,phone,registration_business_code&user_id=eq."+eq);const profile=profiles[0];if(!profile)throw new Failure("Profil tidak ditemukan.",404);
 const shared=profile.registration_business_code!=="cireng_indi"||memberships.some(x=>x.business_code!=="cireng_indi");
-if(body.action==="details")return reply({shared,profile:{full_name:profile.full_name,username:profile.username,phone:profile.phone}});
+if(shared)throw new Failure("Akun ini belum memiliki identitas khusus Cireng Indi. Tidak dapat dikelola dari Owner Cireng Indi.",403);
+if(body.action==="details")return reply({shared:false,profile:{full_name:profile.full_name,username:profile.username,phone:profile.phone}});
 if(!["profile","password","recovery"].includes(body.action))throw new Failure("Tindakan tidak valid.");
-if(shared&&body.action!=="recovery")throw new Failure("Akun lintas bisnis hanya dapat menerima tautan pemulihan dari menu ini.",403);
+
 async function audit(action:string,metadata:Record<string,unknown>){const {r}=await request("/rest/v1/audit_logs","POST",{actor_user_id:actor.id,action,entity_type:"ci_member",entity_id:id,metadata:{business_code:"cireng_indi",...metadata}});if(!r.ok)throw new Failure("Pencatatan audit gagal. Tindakan dibatalkan.",503)}
 if(body.action==="profile"){
 const full_name=typeof body.full_name==="string"?body.full_name.trim():"",username=typeof body.username==="string"?body.username.trim().toLowerCase():"",phone=typeof body.phone==="string"?body.phone.trim():"";
