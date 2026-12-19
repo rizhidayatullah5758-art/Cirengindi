@@ -14,9 +14,10 @@ if(!base||!secret||!pub)return reply({message:"Layanan belum tersedia."},503);
 try{
 const token=req.headers.get("Authorization")?.match(/^Bearer (.+)$/i)?.[1];if(!token)throw new Failure("Masuk sebagai Owner.",401);
 const verified=await request("/auth/v1/user","GET",undefined,token,pub);const actor=verified.data;if(!verified.r.ok||!actor?.id)throw new Failure("Sesi tidak valid.",401);
-const staff=await query("staff_profiles","select=role,active&user_id=eq."+encodeURIComponent(actor.id));
-if(actor.email?.toLowerCase()!=="owner@cirengindi.com"||!staff.some(x=>x.active&&x.role==="owner_admin"))throw new Failure("Akses ditolak.",403);
-const body=await req.json().catch(()=>null);if(!body||typeof body.member_id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.member_id))throw new Failure("Member tidak valid.");
+const authz=await request("/rest/v1/rpc/ci_owner_auth_status","POST",{},token,pub);
+if(!authz.r.ok||authz.data?.authorized!==true||actor.email?.toLowerCase()!=="owner@cirengindi.com")throw new Failure("Akses Owner atau verifikasi dua langkah belum valid.",403);
+if(Number(req.headers.get("Content-Length")||0)>16384)throw new Failure("Permintaan terlalu besar.",413);
+const raw=await req.text();if(raw.length>16384)throw new Failure("Permintaan terlalu besar.",413);let body;try{body=JSON.parse(raw)}catch{body=null}if(!body||typeof body.member_id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.member_id))throw new Failure("Member tidak valid.");
 const id=body.member_id, eq=encodeURIComponent(id);
 if(id===actor.id)throw new Failure("Akun staf tidak dapat diubah dari menu Member.",403);
 const memberships=await query("member_business_memberships","select=business_code,status&member_id=eq."+eq);
