@@ -1,0 +1,1208 @@
+{
+  "interval_days": 2,
+  "timezone": "Asia/Makassar",
+  "local_time": "11:00",
+  "consent_required": true,
+  "messages": [
+    {
+      "id": 1,
+      "body": "Lagi ingin ngemil gurih? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 2,
+      "body": "Jangan lupa siapkan persediaan lauk. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 3,
+      "body": "Butuh inspirasi menu keluarga? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 4,
+      "body": "Pengen yang gurih dan praktis? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 5,
+      "body": "Mau memilih minuman untuk menemani makan? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 6,
+      "body": "Coba cari pilihan minuman di katalog. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 7,
+      "body": "Ada rencana makan bersama? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 8,
+      "body": "Siapkan camilan untuk menemani obrolan. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 9,
+      "body": "Persediaan camilan bisa disiapkan lebih awal. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 10,
+      "body": "Punya acara kecil di rumah? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 11,
+      "body": "Sedang mencari pilihan untuk berbagi? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 12,
+      "body": "Mau camilan untuk dinikmati bersama keluarga? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 13,
+      "body": "Pilih frozen food untuk persiapan makan. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 14,
+      "body": "Pilih lauk untuk persiapan hari berikutnya. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 15,
+      "body": "Punya rencana ngemil bareng keluarga? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 16,
+      "body": "Coba padukan camilan dan minuman favorit. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 17,
+      "body": "Cek pilihan ayam dan frozen food untuk lauk. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 18,
+      "body": "Ada waktu untuk memilih menu hari ini? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 19,
+      "body": "Mau mencoba pilihan frozen food lainnya? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 20,
+      "body": "Punya waktu santai hari ini? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 21,
+      "body": "Camilan rumahan untuk momen sederhana. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 22,
+      "body": "Mau camilan praktis untuk akhir pekan? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 23,
+      "body": "Isi freezer sebelum hari sibuk. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 24,
+      "body": "Butuh inspirasi camilan untuk akhir pekan? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 25,
+      "body": "Buat stok dapur lebih terencana. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 26,
+      "body": "Jamu rumahan bisa jadi pilihan minuman hari ini. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 27,
+      "body": "Rencanakan menu esok hari dari sekarang. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 28,
+      "body": "Sudah cek kebutuhan camilan minggu ini? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 29,
+      "body": "Ingin mencoba menu lain dari Cireng Indi? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 30,
+      "body": "Jamu dan camilan bisa melengkapi waktu santaimu. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 31,
+      "body": "Cireng hangat cocok menemani waktu santai. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 32,
+      "body": "Ingin stok makanan yang mudah disiapkan? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 33,
+      "body": "Mau menyiapkan sesuatu yang gurih untuk sore? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 34,
+      "body": "Coba pilih varian cireng yang belum pernah dicicipi. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 35,
+      "body": "Mau variasi lauk untuk makan siang? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 36,
+      "body": "Temukan pilihan camilan sesuai selera. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 37,
+      "body": "Cek lagi stok frozen food sebelum habis. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 38,
+      "body": "Cek menu sebelum belanja hari ini. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 39,
+      "body": "Siapkan teman minum teh. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 40,
+      "body": "Lagi cari ide makan malam praktis? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 41,
+      "body": "Temani waktu menonton dengan cireng. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 42,
+      "body": "Sedang menyusun daftar belanja? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 43,
+      "body": "Isi ulang stok sebelum rencana kumpul keluarga. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 44,
+      "body": "Mau camilan yang cocok dengan suasana santai? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 45,
+      "body": "Buat persiapan bekal lebih mudah. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 46,
+      "body": "Bingung isi freezer dengan apa? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 47,
+      "body": "Waktunya isi ulang freezer. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 48,
+      "body": "Cari ide untuk teman ngobrol? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 49,
+      "body": "Coba lihat pilihan jajanan untuk hari ini. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 50,
+      "body": "Camilan sore sudah terpikir? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 51,
+      "body": "Temani waktu luang dengan sesuatu yang gurih. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 52,
+      "body": "Cari menu untuk menemani waktu bersama? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 53,
+      "body": "Butuh ide lauk yang praktis? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 54,
+      "body": "Pilih sajian untuk dinikmati di rumah. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 55,
+      "body": "Mau kembali menikmati menu favorit Cireng Indi? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 56,
+      "body": "Sore santai, waktunya memilih teman ngemil. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 57,
+      "body": "Pilih varian favorit untuk stok di rumah. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 58,
+      "body": "Simpan stok camilan untuk besok. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 59,
+      "body": "Siapkan sajian untuk jeda kerja. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 60,
+      "body": "Waktunya cek daftar belanja dapur. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 61,
+      "body": "Mau sajian praktis untuk di rumah? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 62,
+      "body": "Pilih menu sesuai kebutuhan hari ini. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 63,
+      "body": "Butuh ide sajian untuk kumpul di rumah? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 64,
+      "body": "Mau menikmati cireng bersama sambal favorit? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 65,
+      "body": "Punya stok camilan untuk waktu santai nanti? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 66,
+      "body": "Bingung pilih camilan sore? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 67,
+      "body": "Siapkan bahan makanan untuk beberapa hari. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 68,
+      "body": "Sedang merencanakan makan bersama keluarga? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 69,
+      "body": "Siapkan camilan untuk nonton film. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 70,
+      "body": "Mau menyimpan persediaan camilan? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 71,
+      "body": "Siapkan pilihan makanan untuk keluarga. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 72,
+      "body": "Camilan favorit bisa masuk daftar belanja. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 73,
+      "body": "Temani jeda sore dengan pilihan gurih. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 74,
+      "body": "Stok camilan di rumah mulai menipis? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 75,
+      "body": "Mau camilan setelah selesai beraktivitas? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 76,
+      "body": "Siapkan sajian sederhana untuk tamu. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 77,
+      "body": "Ingin menikmati jajanan favorit di rumah? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 78,
+      "body": "Saatnya cek menu favoritmu lagi. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 79,
+      "body": "Persiapkan camilan sebelum jadwal makin padat. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 80,
+      "body": "Sediakan camilan untuk tamu. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 81,
+      "body": "Jangan bingung saat ingin ngemil. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 82,
+      "body": "Lagi ingin mencoba rasa baru? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 83,
+      "body": "Pilih camilan sesuai selera hari ini. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 84,
+      "body": "Mau menyiapkan camilan setelah kerja? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 85,
+      "body": "Ada waktu kumpul bareng teman? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 86,
+      "body": "Cireng bisa jadi pilihan camilan bersama. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 87,
+      "body": "Ingin mengganti suasana dengan menu berbeda? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 88,
+      "body": "Jangan lupa cek persediaan frozen food. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 89,
+      "body": "Punya rencana menjamu teman? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 90,
+      "body": "Pilih jajanan yang ingin dinikmati berikutnya. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 91,
+      "body": "Siapkan menu untuk hari yang padat. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 92,
+      "body": "Siapkan camilan untuk menemani belajar. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 93,
+      "body": "Temani istirahat dengan camilan favorit. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 94,
+      "body": "Buat daftar menu keluarga lebih bervariasi. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 95,
+      "body": "Isi freezer sesuai kebutuhan rumah. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 96,
+      "body": "Buat waktu istirahat lebih menyenangkan. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 97,
+      "body": "Buat rencana belanja yang praktis. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 98,
+      "body": "Ada menu favorit yang ingin dipesan lagi? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 99,
+      "body": "Ingin variasi isi freezer? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 100,
+      "body": "Ingin menikmati jajanan tanpa keluar rumah? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 101,
+      "body": "Sedang menyusun daftar belanja? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 102,
+      "body": "Isi ulang stok sebelum rencana kumpul keluarga. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 103,
+      "body": "Mau camilan yang cocok dengan suasana santai? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 104,
+      "body": "Buat persiapan bekal lebih mudah. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 105,
+      "body": "Bingung isi freezer dengan apa? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 106,
+      "body": "Waktunya isi ulang freezer. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 107,
+      "body": "Cari ide untuk teman ngobrol? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 108,
+      "body": "Coba lihat pilihan jajanan untuk hari ini. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 109,
+      "body": "Camilan sore sudah terpikir? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 110,
+      "body": "Temani waktu luang dengan sesuatu yang gurih. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 111,
+      "body": "Cari menu untuk menemani waktu bersama? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 112,
+      "body": "Butuh ide lauk yang praktis? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 113,
+      "body": "Pilih sajian untuk dinikmati di rumah. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 114,
+      "body": "Mau kembali menikmati menu favorit Cireng Indi? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 115,
+      "body": "Sore santai, waktunya memilih teman ngemil. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 116,
+      "body": "Pilih varian favorit untuk stok di rumah. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 117,
+      "body": "Simpan stok camilan untuk besok. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 118,
+      "body": "Siapkan sajian untuk jeda kerja. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 119,
+      "body": "Waktunya cek daftar belanja dapur. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 120,
+      "body": "Mau sajian praktis untuk di rumah? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 121,
+      "body": "Pilih menu sesuai kebutuhan hari ini. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 122,
+      "body": "Butuh ide sajian untuk kumpul di rumah? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 123,
+      "body": "Mau menikmati cireng bersama sambal favorit? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 124,
+      "body": "Punya stok camilan untuk waktu santai nanti? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 125,
+      "body": "Bingung pilih camilan sore? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 126,
+      "body": "Siapkan bahan makanan untuk beberapa hari. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 127,
+      "body": "Sedang merencanakan makan bersama keluarga? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 128,
+      "body": "Siapkan camilan untuk nonton film. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 129,
+      "body": "Mau menyimpan persediaan camilan? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 130,
+      "body": "Siapkan pilihan makanan untuk keluarga. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 131,
+      "body": "Camilan favorit bisa masuk daftar belanja. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 132,
+      "body": "Temani jeda sore dengan pilihan gurih. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 133,
+      "body": "Stok camilan di rumah mulai menipis? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 134,
+      "body": "Mau camilan setelah selesai beraktivitas? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 135,
+      "body": "Siapkan sajian sederhana untuk tamu. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 136,
+      "body": "Ingin menikmati jajanan favorit di rumah? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 137,
+      "body": "Saatnya cek menu favoritmu lagi. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 138,
+      "body": "Persiapkan camilan sebelum jadwal makin padat. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 139,
+      "body": "Sediakan camilan untuk tamu. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 140,
+      "body": "Jangan bingung saat ingin ngemil. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 141,
+      "body": "Lagi ingin mencoba rasa baru? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 142,
+      "body": "Pilih camilan sesuai selera hari ini. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 143,
+      "body": "Mau menyiapkan camilan setelah kerja? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 144,
+      "body": "Ada waktu kumpul bareng teman? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 145,
+      "body": "Cireng bisa jadi pilihan camilan bersama. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 146,
+      "body": "Ingin mengganti suasana dengan menu berbeda? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 147,
+      "body": "Jangan lupa cek persediaan frozen food. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 148,
+      "body": "Punya rencana menjamu teman? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 149,
+      "body": "Pilih jajanan yang ingin dinikmati berikutnya. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 150,
+      "body": "Siapkan menu untuk hari yang padat. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 151,
+      "body": "Siapkan camilan untuk menemani belajar. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 152,
+      "body": "Temani istirahat dengan camilan favorit. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 153,
+      "body": "Buat daftar menu keluarga lebih bervariasi. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 154,
+      "body": "Isi freezer sesuai kebutuhan rumah. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 155,
+      "body": "Buat waktu istirahat lebih menyenangkan. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 156,
+      "body": "Buat rencana belanja yang praktis. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 157,
+      "body": "Ada menu favorit yang ingin dipesan lagi? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 158,
+      "body": "Ingin variasi isi freezer? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 159,
+      "body": "Ingin menikmati jajanan tanpa keluar rumah? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 160,
+      "body": "Lagi ingin ngemil gurih? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 161,
+      "body": "Jangan lupa siapkan persediaan lauk. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 162,
+      "body": "Butuh inspirasi menu keluarga? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 163,
+      "body": "Pengen yang gurih dan praktis? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 164,
+      "body": "Mau memilih minuman untuk menemani makan? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 165,
+      "body": "Coba cari pilihan minuman di katalog. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 166,
+      "body": "Ada rencana makan bersama? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 167,
+      "body": "Siapkan camilan untuk menemani obrolan. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 168,
+      "body": "Persediaan camilan bisa disiapkan lebih awal. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 169,
+      "body": "Punya acara kecil di rumah? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 170,
+      "body": "Sedang mencari pilihan untuk berbagi? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 171,
+      "body": "Mau camilan untuk dinikmati bersama keluarga? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 172,
+      "body": "Pilih frozen food untuk persiapan makan. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 173,
+      "body": "Pilih lauk untuk persiapan hari berikutnya. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 174,
+      "body": "Punya rencana ngemil bareng keluarga? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 175,
+      "body": "Coba padukan camilan dan minuman favorit. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 176,
+      "body": "Cek pilihan ayam dan frozen food untuk lauk. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 177,
+      "body": "Ada waktu untuk memilih menu hari ini? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 178,
+      "body": "Mau mencoba pilihan frozen food lainnya? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 179,
+      "body": "Punya waktu santai hari ini? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 180,
+      "body": "Camilan rumahan untuk momen sederhana. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 181,
+      "body": "Mau camilan praktis untuk akhir pekan? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 182,
+      "body": "Isi freezer sebelum hari sibuk. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 183,
+      "body": "Butuh inspirasi camilan untuk akhir pekan? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 184,
+      "body": "Buat stok dapur lebih terencana. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 185,
+      "body": "Jamu rumahan bisa jadi pilihan minuman hari ini. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 186,
+      "body": "Rencanakan menu esok hari dari sekarang. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 187,
+      "body": "Sudah cek kebutuhan camilan minggu ini? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 188,
+      "body": "Ingin mencoba menu lain dari Cireng Indi? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 189,
+      "body": "Jamu dan camilan bisa melengkapi waktu santaimu. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 190,
+      "body": "Cireng hangat cocok menemani waktu santai. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 191,
+      "body": "Ingin stok makanan yang mudah disiapkan? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 192,
+      "body": "Mau menyiapkan sesuatu yang gurih untuk sore? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 193,
+      "body": "Coba pilih varian cireng yang belum pernah dicicipi. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 194,
+      "body": "Mau variasi lauk untuk makan siang? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 195,
+      "body": "Temukan pilihan camilan sesuai selera. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 196,
+      "body": "Cek lagi stok frozen food sebelum habis. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 197,
+      "body": "Cek menu sebelum belanja hari ini. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 198,
+      "body": "Siapkan teman minum teh. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 199,
+      "body": "Lagi cari ide makan malam praktis? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 200,
+      "body": "Temani waktu menonton dengan cireng. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 201,
+      "body": "Pilih camilan sesuai selera hari ini. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 202,
+      "body": "Mau menyiapkan camilan setelah kerja? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 203,
+      "body": "Ada waktu kumpul bareng teman? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 204,
+      "body": "Cireng bisa jadi pilihan camilan bersama. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 205,
+      "body": "Ingin mengganti suasana dengan menu berbeda? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 206,
+      "body": "Jangan lupa cek persediaan frozen food. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 207,
+      "body": "Punya rencana menjamu teman? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 208,
+      "body": "Pilih jajanan yang ingin dinikmati berikutnya. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 209,
+      "body": "Siapkan menu untuk hari yang padat. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 210,
+      "body": "Siapkan camilan untuk menemani belajar. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 211,
+      "body": "Temani istirahat dengan camilan favorit. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 212,
+      "body": "Buat daftar menu keluarga lebih bervariasi. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 213,
+      "body": "Isi freezer sesuai kebutuhan rumah. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 214,
+      "body": "Buat waktu istirahat lebih menyenangkan. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 215,
+      "body": "Buat rencana belanja yang praktis. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 216,
+      "body": "Ada menu favorit yang ingin dipesan lagi? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 217,
+      "body": "Ingin variasi isi freezer? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 218,
+      "body": "Ingin menikmati jajanan tanpa keluar rumah? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 219,
+      "body": "Lagi ingin ngemil gurih? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 220,
+      "body": "Jangan lupa siapkan persediaan lauk. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 221,
+      "body": "Butuh inspirasi menu keluarga? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 222,
+      "body": "Pengen yang gurih dan praktis? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 223,
+      "body": "Mau memilih minuman untuk menemani makan? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 224,
+      "body": "Coba cari pilihan minuman di katalog. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 225,
+      "body": "Ada rencana makan bersama? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 226,
+      "body": "Siapkan camilan untuk menemani obrolan. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 227,
+      "body": "Persediaan camilan bisa disiapkan lebih awal. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 228,
+      "body": "Punya acara kecil di rumah? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 229,
+      "body": "Sedang mencari pilihan untuk berbagi? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 230,
+      "body": "Mau camilan untuk dinikmati bersama keluarga? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 231,
+      "body": "Pilih frozen food untuk persiapan makan. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 232,
+      "body": "Pilih lauk untuk persiapan hari berikutnya. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 233,
+      "body": "Punya rencana ngemil bareng keluarga? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 234,
+      "body": "Coba padukan camilan dan minuman favorit. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 235,
+      "body": "Cek pilihan ayam dan frozen food untuk lauk. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 236,
+      "body": "Ada waktu untuk memilih menu hari ini? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 237,
+      "body": "Mau mencoba pilihan frozen food lainnya? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 238,
+      "body": "Punya waktu santai hari ini? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 239,
+      "body": "Camilan rumahan untuk momen sederhana. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 240,
+      "body": "Mau camilan praktis untuk akhir pekan? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 241,
+      "body": "Isi freezer sebelum hari sibuk. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 242,
+      "body": "Butuh inspirasi camilan untuk akhir pekan? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 243,
+      "body": "Buat stok dapur lebih terencana. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 244,
+      "body": "Jamu rumahan bisa jadi pilihan minuman hari ini. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 245,
+      "body": "Rencanakan menu esok hari dari sekarang. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 246,
+      "body": "Sudah cek kebutuhan camilan minggu ini? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 247,
+      "body": "Ingin mencoba menu lain dari Cireng Indi? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 248,
+      "body": "Jamu dan camilan bisa melengkapi waktu santaimu. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 249,
+      "body": "Cireng hangat cocok menemani waktu santai. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 250,
+      "body": "Ingin stok makanan yang mudah disiapkan? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 251,
+      "body": "Mau menyiapkan sesuatu yang gurih untuk sore? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 252,
+      "body": "Coba pilih varian cireng yang belum pernah dicicipi. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 253,
+      "body": "Mau variasi lauk untuk makan siang? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 254,
+      "body": "Temukan pilihan camilan sesuai selera. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 255,
+      "body": "Cek lagi stok frozen food sebelum habis. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 256,
+      "body": "Cek menu sebelum belanja hari ini. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 257,
+      "body": "Siapkan teman minum teh. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 258,
+      "body": "Lagi cari ide makan malam praktis? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 259,
+      "body": "Temani waktu menonton dengan cireng. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 260,
+      "body": "Sedang menyusun daftar belanja? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 261,
+      "body": "Isi ulang stok sebelum rencana kumpul keluarga. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 262,
+      "body": "Mau camilan yang cocok dengan suasana santai? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 263,
+      "body": "Buat persiapan bekal lebih mudah. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 264,
+      "body": "Bingung isi freezer dengan apa? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 265,
+      "body": "Waktunya isi ulang freezer. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 266,
+      "body": "Cari ide untuk teman ngobrol? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 267,
+      "body": "Coba lihat pilihan jajanan untuk hari ini. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 268,
+      "body": "Camilan sore sudah terpikir? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 269,
+      "body": "Temani waktu luang dengan sesuatu yang gurih. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 270,
+      "body": "Cari menu untuk menemani waktu bersama? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 271,
+      "body": "Butuh ide lauk yang praktis? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 272,
+      "body": "Pilih sajian untuk dinikmati di rumah. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 273,
+      "body": "Mau kembali menikmati menu favorit Cireng Indi? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 274,
+      "body": "Sore santai, waktunya memilih teman ngemil. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 275,
+      "body": "Pilih varian favorit untuk stok di rumah. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 276,
+      "body": "Simpan stok camilan untuk besok. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 277,
+      "body": "Siapkan sajian untuk jeda kerja. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 278,
+      "body": "Waktunya cek daftar belanja dapur. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 279,
+      "body": "Mau sajian praktis untuk di rumah? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 280,
+      "body": "Pilih menu sesuai kebutuhan hari ini. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 281,
+      "body": "Butuh ide sajian untuk kumpul di rumah? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 282,
+      "body": "Mau menikmati cireng bersama sambal favorit? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 283,
+      "body": "Punya stok camilan untuk waktu santai nanti? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 284,
+      "body": "Bingung pilih camilan sore? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 285,
+      "body": "Siapkan bahan makanan untuk beberapa hari. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 286,
+      "body": "Sedang merencanakan makan bersama keluarga? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 287,
+      "body": "Siapkan camilan untuk nonton film. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 288,
+      "body": "Mau menyimpan persediaan camilan? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 289,
+      "body": "Siapkan pilihan makanan untuk keluarga. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 290,
+      "body": "Camilan favorit bisa masuk daftar belanja. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 291,
+      "body": "Temani jeda sore dengan pilihan gurih. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 292,
+      "body": "Stok camilan di rumah mulai menipis? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 293,
+      "body": "Mau camilan setelah selesai beraktivitas? Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 294,
+      "body": "Siapkan sajian sederhana untuk tamu. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 295,
+      "body": "Ingin menikmati jajanan favorit di rumah? Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 296,
+      "body": "Saatnya cek menu favoritmu lagi. Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    },
+    {
+      "id": 297,
+      "body": "Persiapkan camilan sebelum jadwal makin padat. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 298,
+      "body": "Sediakan camilan untuk tamu. Buka Member Cireng Indi untuk memilih pesananmu."
+    },
+    {
+      "id": 299,
+      "body": "Jangan bingung saat ingin ngemil. Cek katalog Cireng Indi, pilih yang kamu suka."
+    },
+    {
+      "id": 300,
+      "body": "Lagi ingin mencoba rasa baru? Lihat menu Cireng Indi dan pesan sesuai kebutuhan."
+    }
+  ]
+}
