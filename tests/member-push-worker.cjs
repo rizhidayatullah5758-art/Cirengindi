@@ -41,3 +41,26 @@ async function ownerStage3QA(){
  console.log('PASS Owner push worker, manifest, CSP, closed-page notification handler, courier accept/decline UI at mobile/tablet widths (mock API)');
 }
 ownerStage3QA().catch(e=>{console.error(e);process.exitCode=1;});
+
+async function realtimeStage4QA(){
+ const member=fs.readFileSync('index.html','utf8'),source=fs.readFileSync('worker.js','utf8'),owner=JSON.parse(source.slice(source.indexOf('const ownerHtml=')+16,source.indexOf(';\n')));
+ const extract=s=>s.slice(s.indexOf('function ciConnectLive('),s.indexOf('\nlet ',s.indexOf('function ciConnectLive(')));
+ const code=extract(member);assert.equal(code,extract(owner),'Owner and Member must share identical realtime behavior');
+ const changes=[],states=[],sockets=[],jobs=new Map();let counter=0,now=10000,rows=[],hold=null,readCalls=0;
+ const doc={hidden:false,events:{},addEventListener(n,f){this.events[n]=f},removeEventListener(n){delete this.events[n]}},win={events:{},addEventListener(n,f){this.events[n]=f},removeEventListener(n){delete this.events[n]}},nav={onLine:true};
+ class Socket{constructor(){this.readyState=0;sockets.push(this);this.sent=[]}send(s){this.sent.push(JSON.parse(s))}close(){this.readyState=3;this.onclose?.()}open(){this.readyState=1;this.onopen?.()}message(o){this.onmessage?.({data:JSON.stringify(o)})}}
+ const set=(fn,ms)=>{jobs.set(++counter,{fn,ms});return counter},clear=id=>jobs.delete(id),FakeDate={now:()=>now};
+ const fn=new Function('WebSocket','document','window','navigator','setTimeout','clearTimeout','setInterval','clearInterval','Date',code+';return ciConnectLive;')(Socket,doc,win,nav,set,clear,set,clear,FakeDate);
+ const flush=async()=>{for(let i=0;i<10;i++)await Promise.resolve()};
+ const client=fn({base:'https://test.invalid',key:'test',token:()=>'token',read:()=>{readCalls++;return hold||Promise.resolve(rows)},change:t=>changes.push(t),connection:(ok,s)=>states.push(s)});
+ await flush();assert.ok(changes.includes('orders')&&changes.includes('catalog'),'Initial snapshot covers operational topics');
+ const s=sockets[0];s.open();s.message({event:'phx_reply',ref:s.sent[0].ref,payload:{status:'ok'}});await flush();assert.ok(client.connected&&states.includes('live'));
+ changes.length=0;const event=rev=>s.message({event:'postgres_changes',payload:{data:{record:{scope:'public',topic:'catalog',revision:rev}}}});event(2);event(2);event(1);assert.deepEqual(changes,['catalog'],'Ignore duplicate and out-of-order events');
+ nav.onLine=false;win.events.offline();assert.equal(client.connected,false);assert.equal(states.at(-1),'offline');const before=readCalls;
+ for(const j of jobs.values())if(j.ms===1000)j.fn();await flush();assert.equal(readCalls,before,'No network polling offline');
+ nav.onLine=true;rows=[{scope:'owner',topic:'orders',revision:9}];changes.length=0;win.events.online();await flush();assert.equal(sockets.length,2);assert.ok(changes.includes('orders'),'Reconnect catches missed changes without reload');
+ let release;hold=new Promise(r=>release=r);client.resume();client.resume();const pendingReads=readCalls;hold=null;release(rows);await flush();for(const [id,j] of [...jobs])if(j.ms===0){jobs.delete(id);j.fn()}await flush();assert.ok(readCalls>pendingReads,'Full resync requested during an active snapshot is not lost');
+ client.stop();assert.ok(!win.events.online&&!win.events.offline&&!doc.events.visibilitychange,'Stop removes connection listeners');
+ console.log('PASS realtime Stage 4: shared Owner/Member client, offline recovery, stale revisions, missed events and queued resync');
+}
+realtimeStage4QA().catch(e=>{console.error(e);process.exitCode=1;});
