@@ -1204,5 +1204,6 @@
       "id": 300,
       "body": "Sahabat mampir nanti? Intip sajian yang pengen Bunda hidangkan."
     }
-  ]
+  ],
+  "rotation": "random_without_replacement_per_member"
 }
