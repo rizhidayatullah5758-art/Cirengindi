@@ -14,3 +14,30 @@ async function fire(name,extra={}){let task;handlers[name]({...extra,waitUntil:p
  const m=JSON.parse(fs.readFileSync('ci-member.webmanifest','utf8'));assert.equal(m.start_url,'/#member');assert.equal(m.scope,'/');assert.ok(m.icons.every(i=>fs.existsSync(i.src.replace(/^\//,''))));
  console.log('PASS service worker: no fetch interception, notification payload, malformed payload, reuse existing tab, deep link, manifest icons');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+async function ownerStage3QA(){
+ const {webcrypto}=require('node:crypto'),{chromium}=require('@playwright/test');
+ const source=fs.readFileSync('worker.js','utf8');
+ const worker=vm.runInNewContext(source.replace('export default ','globalThis.worker=' )+'\nworker',{URL,Response,Request,Headers,TextEncoder,crypto:webcrypto,btoa});
+ const request=p=>worker.fetch(new Request('https://owner.cirengindi.com'+p),{ASSETS:{fetch:async()=>new Response('asset')}});
+ const manifest=await request('/ci-owner.webmanifest');assert.equal(manifest.status,200);const m=await manifest.json();assert.equal(m.start_url,'/');assert.equal(m.display,'standalone');assert.ok(m.icons.every(i=>fs.existsSync(i.src.replace(/^\//,''))));
+ const sw=await request('/ci-owner-sw.js');assert.equal(sw.status,200);assert.match(sw.headers.get('content-type'),/javascript/);const code=await sw.text();
+ const listeners={},ownerNotices=[],ownerOpened=[];let focused=0;
+ const owner={location:{origin:'https://owner.cirengindi.com'},addEventListener:(n,f)=>listeners[n]=f,registration:{showNotification:async(title,options)=>ownerNotices.push({title,options})},clients:{claim:async()=>{},matchAll:async()=>[{url:'https://owner.cirengindi.com/courier-task',focus:async()=>{throw Error('Must not focus courier tab')}},{url:'https://owner.cirengindi.com/',focus:async()=>{focused++}}],openWindow:async p=>ownerOpened.push(p)},skipWaiting:async()=>{}};
+ vm.runInNewContext(code,{self:owner,URL});const event=async(n,data={})=>{let task;listeners[n]({...data,waitUntil:p=>task=p});await task};
+ assert.equal(listeners.fetch,undefined);await event('install');await event('activate');
+ await event('push',{data:{json:()=>({body:'Pesanan baru menunggu konfirmasi.',tag:'qa-owner'})}});
+ assert.equal(ownerNotices[0].title,'Cireng Indi Owner');assert.equal(ownerNotices[0].options.body,'Pesanan baru menunggu konfirmasi.');assert.equal(ownerNotices[0].options.tag,'qa-owner');
+ await event('notificationclick',{notification:{close(){}}});assert.equal(focused,1);
+ owner.clients.matchAll=async()=>[];await event('notificationclick',{notification:{close(){}}});assert.equal(ownerOpened[0],'/');
+ const pageResponse=await request('/courier-task');assert.equal(pageResponse.status,200);const html=await pageResponse.text(),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];const hash=Buffer.from(await webcrypto.subtle.digest('SHA-256',new TextEncoder().encode(script))).toString('base64');assert.ok(pageResponse.headers.get('content-security-policy').includes("sha256-"+hash));assert.equal(pageResponse.headers.get('referrer-policy'),'no-referrer');
+ const ownerResponse=await request('/');assert.ok((await ownerResponse.text()).includes('ciEnableOwnerPush'));assert.ok(ownerResponse.headers.get('content-security-policy').includes("worker-src 'self'"));
+ const browser=await chromium.launch();try{for(const viewport of [{width:320,height:640},{width:768,height:1024}]){const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));let response='pending',calls=0;const token='a'.repeat(64);
+ await page.route('https://owner.cirengindi.com/courier-task',route=>route.fulfill({status:200,contentType:'text/html',headers:{'content-security-policy':pageResponse.headers.get('content-security-policy')},body:html}));
+ await page.route('https://lscwmlxsvmakhnzknvrr.supabase.co/rest/v1/rpc/ci_respond_courier_task',async route=>{const req=route.request();if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'apikey,content-type','access-control-allow-methods':'POST,OPTIONS'}});const d=req.postDataJSON();assert.equal(d.p_token,token);if(d.p_response!=='view'){calls++;response=d.p_response}await route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:{status:response,order_number:'QA-001'}})});
+ await page.goto('https://owner.cirengindi.com/courier-task#'+token);await page.getByRole('button',{name:'Terima tugas'}).waitFor();assert.equal(calls,0,'Opening link must not accept task');const layout=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));assert.ok(layout.s<=layout.w+1,'Courier mobile overflow');
+ await page.getByRole('button',{name:viewport.width===320?'Terima tugas':'Tolak tugas'}).click();await page.getByText(viewport.width===320?'Tugas diterima. Hubungi Owner untuk detail pengiriman.':'Tugas ditolak. Owner akan menerima pembaruan.',{exact:true}).waitFor();assert.equal(calls,1);assert.equal(await page.locator('#actions').isVisible(),false);assert.deepEqual(errors,[]);
+ await page.close();}}finally{await browser.close()}
+ console.log('PASS Owner push worker, manifest, CSP, closed-page notification handler, courier accept/decline UI at mobile/tablet widths (mock API)');
+}
+ownerStage3QA().catch(e=>{console.error(e);process.exitCode=1;});
