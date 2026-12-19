@@ -66,7 +66,7 @@ async function realtimeStage4QA(){
 realtimeStage4QA().catch(e=>{console.error(e);process.exitCode=1;});
 
 async function ownerHppQA(){
- const {webcrypto}=require('node:crypto'),{chromium}=require('@playwright/test');
+ const {webcrypto}=require('node:crypto'),{chromium,webkit}=require('@playwright/test');
  const source=fs.readFileSync('worker.js','utf8'),owner=JSON.parse(source.slice(source.indexOf('const ownerHtml=')+16,source.indexOf(';\n')));
  const calc=owner.slice(owner.indexOf('function hppAnalyze('),owner.indexOf('function hppCopy('));
  const {hppAnalyze,hppLineCost,hppMargin}=new Function(calc+';return {hppAnalyze,hppLineCost,hppMargin}')();
@@ -74,9 +74,9 @@ async function ownerHppQA(){
  const worker=vm.runInNewContext(source.replace('export default ','globalThis.worker=')+'\nworker',{URL,Response,Request,Headers,TextEncoder,crypto:webcrypto,btoa});
  const response=await worker.fetch(new Request('https://owner.cirengindi.com/'),{ASSETS:{fetch:async()=>new Response('asset')}});
  const html=await response.text(),headers={'content-security-policy':response.headers.get('content-security-policy')};
- const browser=await chromium.launch();fs.mkdirSync('qa-screenshots',{recursive:true});
- try{for(const viewport of [{width:320,height:640},{width:768,height:1024},{width:1024,height:768},{width:1366,height:900}]){
- const page=await browser.newPage({viewport});page.on('dialog',d=>d.accept());const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>{window.WebSocket=class{constructor(){throw Error('Mock realtime transport')}}});
+ fs.mkdirSync('qa-screenshots',{recursive:true});
+ for(const engine of [chromium,webkit]){const browser=await engine.launch();try{for(const viewport of [{width:320,height:640},{width:390,height:844},{width:768,height:1024},{width:1024,height:768},{width:1366,height:900}]){
+ const page=await browser.newPage({viewport,hasTouch:viewport.width<1100});page.on('dialog',d=>d.accept());const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>{window.WebSocket=class{constructor(){throw Error('Mock realtime transport')}}});
  const model={categories:[{id:'cat-1',name:'Frozen',revision:1,components:[{name:'Tepung',unit:'porsi',quantity:1,unit_price:2000},{name:'Minyak',unit:'porsi',quantity:1,unit_price:3000}]}],variants:[{id:'variant-1',product:'Cireng QA',variant:'Isi 5',category_id:'cat-1',price:9000,unit_cost:null,components:null,revision:0}],materials:[{id:'material-1',name:'Kemasan',unit:'pcs',unit_price:500}]};let saved=null,reportReads=0;
  await page.route('**/*',async route=>{const req=route.request(),url=new URL(req.url());const cors={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,apikey,content-type,prefer','access-control-allow-methods':'GET,POST,OPTIONS'};
  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
@@ -88,13 +88,14 @@ async function ownerHppQA(){
  });
  await page.goto('https://owner.cirengindi.com/');await page.getByRole('button',{name:'HPP & Harga Jual',exact:true}).waitFor();await page.getByRole('button',{name:'Laporan',exact:true}).click();await page.getByRole('button',{name:'Unduh CSV',exact:true}).waitFor();assert.ok(reportReads>0);
  const fit=async selector=>{const result=await page.locator(selector).evaluate(n=>({scroll:n.scrollWidth,client:n.clientWidth}));assert.ok(result.scroll<=result.client+2,selector+' overflows at '+viewport.width+': '+JSON.stringify(result))};
- await fit('.ci-finance-filter');await fit('.ci-finance-metrics');await page.screenshot({path:'qa-screenshots/Owner-finance-'+viewport.width+'.png'});
+ const aligned=async(selector)=>{const problems=await page.locator(selector).evaluateAll(groups=>groups.flatMap(g=>{const parent=g.getBoundingClientRect(),children=[...g.children].filter(n=>!n.hidden&&n.getClientRects().length).map(n=>({n,r:n.getBoundingClientRect()}));const issues=[];for(const {n,r} of children){if(r.left<parent.left-2||r.right>parent.right+2)issues.push(n.tagName+' outside '+g.className);for(const field of n.querySelectorAll('input,select')){const f=field.getBoundingClientRect();if(f.width&&(f.left<r.left-2||f.right>r.right+2))issues.push(field.type+' outside field')}}for(let i=0;i<children.length;i++)for(let j=i+1;j<children.length;j++){const a=children[i].r,b=children[j].r;if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)issues.push('overlap '+g.className)}return issues}));assert.deepEqual(problems,[],engine.name()+' '+viewport.width+' '+selector)};
+ await fit('.ci-finance-filter');await fit('.ci-finance-metrics');await aligned('.ci-finance-dates,.ci-finance-actions,.ci-finance-metrics');await page.screenshot({path:'qa-screenshots/Owner-finance-'+engine.name()+'-'+viewport.width+'.png'});
  await page.getByRole('button',{name:'Atur HPP',exact:true}).click();await page.getByRole('button',{name:'Pakai template kategori',exact:true}).waitFor();assert.equal(await page.locator('dialog[open]').count(),0);
  await page.getByRole('button',{name:'Pakai template kategori',exact:true}).click();await page.locator('.ci-hpp-summary strong').getByText('Rp5.000',{exact:true}).waitFor();await page.getByLabel('Ambil dari master').selectOption('material-1');await page.getByRole('button',{name:'Tambah bahan master',exact:true}).click();await page.locator('.ci-hpp-summary strong').getByText('Rp5.500',{exact:true}).waitFor();
  await page.getByLabel('Jumlah',{exact:true}).nth(2).fill('2');await page.locator('.ci-hpp-summary strong').getByText('Rp6.000',{exact:true}).waitFor();
- await page.locator('.ci-hpp-suggestion').nth(1).click();assert.equal(await page.getByLabel('Harga jual baru (Rp)').inputValue(),'8500');await fit('.ci-hpp-workspace');await fit('.ci-hpp-components');await page.screenshot({path:'qa-screenshots/Owner-HPP-'+viewport.width+'.png'});
+ await page.locator('.ci-hpp-suggestion').nth(1).click();assert.equal(await page.getByLabel('Harga jual baru (Rp)').inputValue(),'8500');await fit('.ci-hpp-workspace');await fit('.ci-hpp-components');await aligned('.ci-hpp-row,.ci-hpp-actions,.ci-hpp-action-pair,.ci-hpp-tabs,.ci-hpp-suggestions,.ci-hpp-footer');await page.screenshot({path:'qa-screenshots/Owner-HPP-'+engine.name()+'-'+viewport.width+'.png'});
  await page.getByRole('button',{name:'Simpan HPP & harga jual',exact:true}).click();await page.getByText('HPP dan harga jual tersimpan.',{exact:true}).waitFor();assert.equal(saved.sale_price,8500);assert.equal(model.variants[0].unit_cost,6000);assert.equal(model.variants[0].price,8500);assert.deepEqual(errors,[]);await page.close();
- }}finally{await browser.close()}
- console.log('PASS Owner HPP and finance layout, template, master material, calculation, recommended price save at four viewports (mock API)');
+ }}finally{await browser.close()}}
+ console.log('PASS Owner HPP and finance: Chromium and WebKit, five viewport sizes each, no overlapping or overflowing controls (mock API)');
 }
 ownerHppQA().catch(e=>{console.error(e);process.exitCode=1;});
