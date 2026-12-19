@@ -64,3 +64,37 @@ async function realtimeStage4QA(){
  console.log('PASS realtime Stage 4: shared Owner/Member client, offline recovery, stale revisions, missed events and queued resync');
 }
 realtimeStage4QA().catch(e=>{console.error(e);process.exitCode=1;});
+
+async function ownerHppQA(){
+ const {webcrypto}=require('node:crypto'),{chromium}=require('@playwright/test');
+ const source=fs.readFileSync('worker.js','utf8'),owner=JSON.parse(source.slice(source.indexOf('const ownerHtml=')+16,source.indexOf(';\n')));
+ const calc=owner.slice(owner.indexOf('function hppAnalyze('),owner.indexOf('function hppCopy('));
+ const {hppAnalyze,hppLineCost,hppMargin}=new Function(calc+';return {hppAnalyze,hppLineCost,hppMargin}')();
+ assert.equal(hppLineCost(0.1,130),13);assert.equal(hppLineCost(0.333333,1000),334);assert.equal(hppAnalyze(18500,35),25000);assert.equal(hppAnalyze(5000,35),7000);assert.equal(hppMargin(25000,18500),'26.0%');
+ const worker=vm.runInNewContext(source.replace('export default ','globalThis.worker=')+'\nworker',{URL,Response,Request,Headers,TextEncoder,crypto:webcrypto,btoa});
+ const response=await worker.fetch(new Request('https://owner.cirengindi.com/'),{ASSETS:{fetch:async()=>new Response('asset')}});
+ const html=await response.text(),headers={'content-security-policy':response.headers.get('content-security-policy')};
+ const browser=await chromium.launch();fs.mkdirSync('qa-screenshots',{recursive:true});
+ try{for(const viewport of [{width:320,height:640},{width:768,height:1024},{width:1024,height:768},{width:1366,height:900}]){
+ const page=await browser.newPage({viewport});page.on('dialog',d=>d.accept());const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>{window.WebSocket=class{constructor(){throw Error('Mock realtime transport')}}});
+ const model={categories:[{id:'cat-1',name:'Frozen',revision:1,components:[{name:'Tepung',unit:'porsi',quantity:1,unit_price:2000},{name:'Minyak',unit:'porsi',quantity:1,unit_price:3000}]}],variants:[{id:'variant-1',product:'Cireng QA',variant:'Isi 5',category_id:'cat-1',price:9000,unit_cost:null,components:null,revision:0}],materials:[{id:'material-1',name:'Kemasan',unit:'pcs',unit_price:500}]};let saved=null,reportReads=0;
+ await page.route('**/*',async route=>{const req=route.request(),url=new URL(req.url());const cors={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,apikey,content-type,prefer','access-control-allow-methods':'GET,POST,OPTIONS'};
+ if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+ if(url.origin==='https://owner.cirengindi.com'&&url.pathname==='/')return route.fulfill({status:200,contentType:'text/html',headers,body:html});
+ if(url.pathname==='/owner-auth/refresh')return route.fulfill({status:200,json:{access_token:'qa-token',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'qa-owner'},mfa_required:false}});
+ if(url.pathname.endsWith('/rpc/ci_hpp_manage')){const b=req.postDataJSON();if(b.p_action==='load')return route.fulfill({status:200,headers:cors,json:model});if(b.p_action==='recipe'){saved=b.p_data;const v=model.variants[0];assert.equal(saved.revision,v.revision);v.components=saved.components;v.revision++;v.unit_cost=v.components.reduce((s,r)=>s+hppLineCost(r.quantity,r.unit_price),0);if(saved.sale_price!=null){assert.equal(saved.expected_price,v.price);v.price=saved.sale_price}return route.fulfill({status:200,headers:cors,json:{ok:true,total:v.unit_cost,revision:v.revision}})}}
+ if(url.pathname.endsWith('/rpc/ci_finance_report')){reportReads++;return route.fulfill({status:200,headers:cors,json:{daily:[{report_date:'2026-12-19',sales:265000,gross:265000,receipts:265000,transactions:3,missing_cost:2}],expenses:[],expense_count:0,undated_receipts:0}})}
+ if(url.pathname.startsWith('/rest/v1/'))return route.fulfill({status:200,headers:cors,json:[]});return route.fulfill({status:204,headers:cors});
+ });
+ await page.goto('https://owner.cirengindi.com/');await page.getByRole('button',{name:'HPP & Harga Jual',exact:true}).waitFor();await page.getByRole('button',{name:'Laporan',exact:true}).click();await page.getByRole('button',{name:'Unduh CSV',exact:true}).waitFor();assert.ok(reportReads>0);
+ const fit=async selector=>{const result=await page.locator(selector).evaluate(n=>({scroll:n.scrollWidth,client:n.clientWidth}));assert.ok(result.scroll<=result.client+2,selector+' overflows at '+viewport.width+': '+JSON.stringify(result))};
+ await fit('.ci-finance-filter');await fit('.ci-finance-metrics');await page.screenshot({path:'qa-screenshots/Owner-finance-'+viewport.width+'.png'});
+ await page.getByRole('button',{name:'Atur HPP',exact:true}).click();await page.getByRole('button',{name:'Pakai template kategori',exact:true}).waitFor();assert.equal(await page.locator('dialog[open]').count(),0);
+ await page.getByRole('button',{name:'Pakai template kategori',exact:true}).click();await page.locator('.ci-hpp-summary strong').getByText('Rp5.000',{exact:true}).waitFor();await page.getByLabel('Ambil dari master').selectOption('material-1');await page.getByRole('button',{name:'Tambah bahan master',exact:true}).click();await page.locator('.ci-hpp-summary strong').getByText('Rp5.500',{exact:true}).waitFor();
+ await page.getByLabel('Jumlah',{exact:true}).nth(2).fill('2');await page.locator('.ci-hpp-summary strong').getByText('Rp6.000',{exact:true}).waitFor();
+ await page.locator('.ci-hpp-suggestion').nth(1).click();assert.equal(await page.getByLabel('Harga jual baru (Rp)').inputValue(),'8500');await fit('.ci-hpp-workspace');await fit('.ci-hpp-components');await page.screenshot({path:'qa-screenshots/Owner-HPP-'+viewport.width+'.png'});
+ await page.getByRole('button',{name:'Simpan HPP & harga jual',exact:true}).click();await page.getByText('HPP dan harga jual tersimpan.',{exact:true}).waitFor();assert.equal(saved.sale_price,8500);assert.equal(model.variants[0].unit_cost,6000);assert.equal(model.variants[0].price,8500);assert.deepEqual(errors,[]);await page.close();
+ }}finally{await browser.close()}
+ console.log('PASS Owner HPP and finance layout, template, master material, calculation, recommended price save at four viewports (mock API)');
+}
+ownerHppQA().catch(e=>{console.error(e);process.exitCode=1;});
